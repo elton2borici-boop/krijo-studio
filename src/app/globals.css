@@ -287,336 +287,65 @@
 }
 
 /* =============================================================================
-   Hero wall
-   -----------------------------------------------------------------------------
-   Drifting columns of page wireframes behind the hero. Only `transform` on the
-   column wrappers animates, so it composites without repaints.
+   Hero pond
    ========================================================================== */
 
-/* Navy pool behind the hero copy only, so the subline stays readable
-   where the wall and the koi pass through the type. */
-.hero-copy {
-  position: relative;
-  overflow-x: clip;
+.pond {
+  overflow: hidden;
+  background: center / 100% 100% no-repeat url("/images/pond.webp");
 }
 
-.hero-copy::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -2.75rem 0;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse 140% 78% at center,
-    color-mix(in srgb, var(--canvas) 92%, transparent) 0%,
-    color-mix(in srgb, var(--canvas) 84%, transparent) 58%,
-    transparent 100%
-  );
-}
-
-.hero-copy p {
-  color: color-mix(in srgb, var(--fg) 70%, var(--fg-muted));
-}
-
-.hero-wall {
+.pond canvas {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  opacity: 0.22;
-  --wall-ink: color-mix(in srgb, var(--fg) 36%, transparent);
-  --wall-soft: color-mix(in srgb, var(--fg) 24%, transparent);
-  --wall-accent: color-mix(in srgb, var(--accent-fill) 90%, transparent);
-  /* Fades top, bottom and sides, and quiets the wall behind the headline. */
-  -webkit-mask-image:
-    linear-gradient(to bottom, transparent 0%, #000 16%, #000 62%, transparent 100%),
-    linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%),
-    radial-gradient(ellipse 45% 40% at 50% 45%, rgb(0 0 0 / 0.35), #000);
-  mask-image:
-    linear-gradient(to bottom, transparent 0%, #000 16%, #000 62%, transparent 100%),
-    linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%),
-    radial-gradient(ellipse 45% 40% at 50% 45%, rgb(0 0 0 / 0.35), #000);
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
-}
-
-.hero-wall-inner {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  align-items: start;
-  gap: 14px;
+  width: 100%;
   height: 100%;
-  padding: 0 2%;
-  transform: scale(1.14);
-  transform-origin: center;
 }
 
-.hero-wall-col-2,
-.hero-wall-col-4 {
-  margin-top: -76px;
+.pond[data-ready] img {
+  visibility: hidden;
 }
 
-.hero-wall-col {
-  display: flex;
-  flex-direction: column;
-  will-change: transform;
-  animation: hero-wall-drift var(--drift) linear infinite;
-}
-
-/* Margin, not `gap`: 2n tiles have 2n-1 gaps, so -50% would land half a gap
-   off and jump on every loop. */
-.hero-wall-col > * {
-  margin-bottom: 14px;
-}
-
-/* One node per sketch. Chrome sits on ::before; the page body is background
-   layers, so a column of these stays cheap to paint while it drifts. */
-.wall-card {
-  position: relative;
-  flex-shrink: 0;
-  overflow: hidden;
-  border-radius: 8px;
-  border: 2px solid color-mix(in srgb, var(--fg) 30%, transparent);
-  background-color: var(--surface);
-  background-repeat: no-repeat;
-}
-
-.wall-card::before {
-  content: "";
+/* The static pose follows the same circuit as the animated one. */
+.pond img {
   position: absolute;
-  top: 8px;
-  right: 8px;
-  left: 8px;
-  height: 8px;
-  background:
-    radial-gradient(circle at 2px 50%, color-mix(in srgb, var(--fg) 55%, transparent) 1.6px, transparent 1.8px),
-    radial-gradient(circle at 8px 50%, color-mix(in srgb, var(--fg) 45%, transparent) 1.6px, transparent 1.8px),
-    radial-gradient(circle at 14px 50%, color-mix(in srgb, var(--fg) 32%, transparent) 1.6px, transparent 1.8px),
-    linear-gradient(color-mix(in srgb, var(--fg) 22%, transparent), color-mix(in srgb, var(--fg) 22%, transparent))
-      20px 0 / calc(100% - 20px) 8px no-repeat;
+  width: min(34vw, 51svh, 510px);
+  height: auto;
+  filter: drop-shadow(12px 22px 14px rgb(0 6 21 / 55%));
 }
 
-.wall-landing {
-  height: 226px;
-  background-image:
-    linear-gradient(var(--wall-accent), var(--wall-accent)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-ink), var(--wall-ink)),
-    linear-gradient(var(--wall-accent), var(--wall-accent));
-  background-size:
-    calc(100% - 16px) 16px,
-    calc((100% - 32px) / 3) 32px,
-    calc((100% - 32px) / 3) 32px,
-    calc((100% - 32px) / 3) 32px,
-    48% 8px,
-    66% 8px,
-    calc(100% - 16px) 36px;
-  background-position:
-    8px calc(100% - 8px),
-    8px 100px,
-    calc(16px + (100% - 32px) / 3) 100px,
-    calc(24px + 2 * (100% - 32px) / 3) 100px,
-    8px 84px,
-    8px 70px,
-    8px 28px;
+.pond .kohaku {
+  left: 13%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-104deg);
 }
 
-.wall-shop {
-  height: 256px;
-  background-image:
-    linear-gradient(var(--wall-accent), var(--wall-accent)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-ink), var(--wall-ink));
-  background-size:
-    calc(100% - 16px) 14px,
-    calc((100% - 32px) / 3) 52px,
-    calc((100% - 32px) / 3) 52px,
-    calc((100% - 32px) / 3) 52px,
-    calc((100% - 32px) / 3) 52px,
-    calc((100% - 32px) / 3) 52px,
-    calc((100% - 32px) / 3) 52px,
-    20px 8px,
-    32px 8px;
-  background-position:
-    8px calc(100% - 8px),
-    8px 48px,
-    calc(16px + (100% - 32px) / 3) 48px,
-    calc(24px + 2 * (100% - 32px) / 3) 48px,
-    8px 108px,
-    calc(16px + (100% - 32px) / 3) 108px,
-    calc(24px + 2 * (100% - 32px) / 3) 108px,
-    right 8px top 28px,
-    8px 28px;
+.pond .asagi {
+  left: 87%;
+  top: 54%;
+  transform: translate(-50%, -50%) rotate(76deg) scale(.89);
 }
 
-.wall-article {
-  height: 282px;
-  background-image:
-    linear-gradient(var(--wall-accent), var(--wall-accent)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-ink), var(--wall-ink));
-  background-size:
-    25% 12px,
-    calc(66% - 16px) 6px,
-    calc(100% - 16px) 6px,
-    calc(100% - 16px) 6px,
-    calc(84% - 16px) 6px,
-    calc(100% - 16px) 6px,
-    calc(100% - 16px) 56px,
-    33% 6px,
-    80% 10px;
-  background-position:
-    8px 196px,
-    8px 176px,
-    8px 164px,
-    8px 152px,
-    8px 140px,
-    8px 128px,
-    8px 64px,
-    8px 48px,
-    8px 28px;
-}
-
-.wall-portfolio {
-  height: 205px;
-  background-image:
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-ink), var(--wall-ink)),
-    linear-gradient(var(--wall-ink), var(--wall-ink)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-accent), var(--wall-accent)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-ink), var(--wall-ink));
-  background-size:
-    calc((100% - 24px) / 2) calc((100% - 62px) / 2),
-    calc((100% - 24px) / 2) calc((100% - 62px) / 2),
-    calc((100% - 24px) / 2) calc((100% - 62px) / 2),
-    calc((100% - 24px) / 2) calc((100% - 62px) / 2),
-    16px 6px,
-    16px 6px,
-    28px 8px;
-  background-position:
-    8px 48px,
-    calc(16px + (100% - 24px) / 2) 48px,
-    8px calc(54px + (100% - 62px) / 2),
-    calc(16px + (100% - 24px) / 2) calc(54px + (100% - 62px) / 2),
-    right 8px top 29px,
-    right 28px top 29px,
-    8px 28px;
-}
-
-.wall-booking {
-  height: 237px;
-  background-image:
-    linear-gradient(var(--wall-accent), var(--wall-accent)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-ink), var(--wall-ink));
-  background-size:
-    calc(100% - 16px) 16px,
-    calc((100% - 24px) / 2) 16px,
-    calc((100% - 24px) / 2) 16px,
-    calc(100% - 16px) 16px,
-    calc(100% - 16px) 16px,
-    calc(100% - 16px) 16px,
-    50% 8px;
-  background-position:
-    8px calc(100% - 8px),
-    8px 124px,
-    calc(16px + (100% - 24px) / 2) 124px,
-    8px 100px,
-    8px 76px,
-    8px 52px,
-    8px 28px;
-}
-
-.wall-menu {
-  height: 216px;
-  background-image:
-    linear-gradient(var(--wall-accent), var(--wall-accent)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-accent), var(--wall-accent)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-accent), var(--wall-accent)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-accent), var(--wall-accent)),
-    linear-gradient(var(--wall-soft), var(--wall-soft)),
-    linear-gradient(var(--wall-accent), var(--wall-accent)),
-    linear-gradient(var(--wall-ink), var(--wall-ink));
-  background-size:
-    12px 6px,
-    calc(100% - 44px) 6px,
-    12px 6px,
-    calc(100% - 44px) 6px,
-    12px 6px,
-    calc(100% - 44px) 6px,
-    12px 6px,
-    calc(100% - 44px) 6px,
-    40% 6px,
-    calc(100% - 16px) 32px;
-  background-position:
-    right 8px top 168px,
-    8px 168px,
-    right 8px top 150px,
-    8px 150px,
-    right 8px top 132px,
-    8px 132px,
-    right 8px top 114px,
-    8px 114px,
-    8px 92px,
-    8px 28px;
-}
-
-@keyframes hero-wall-drift {
-  to {
-    transform: translate3d(0, -50%, 0);
-  }
-}
-
-.hero-wall-col-1 { --drift: 40s; }
-.hero-wall-col-2 { --drift: 54s; animation-direction: reverse; }
-.hero-wall-col-3 { --drift: 46s; }
-.hero-wall-col-4 { --drift: 62s; animation-direction: reverse; }
-
-@media (max-width: 1023px) {
-  .hero-wall-inner {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    transform: scale(1.18);
+@media (width < 900px) {
+  .pond {
+    background-size: auto 100%;
+    background-position: 14% center;
   }
 
-  .hero-wall-col-4 {
-    display: none;
+  .pond img {
+    width: min(59vw, 15rem);
   }
-}
 
-.hero-wall.is-paused .hero-wall-col {
-  animation-play-state: paused;
-}
+  .pond .kohaku {
+    left: 53%;
+    top: 19%;
+    transform: translate(-50%, -50%) rotate(-9deg);
+  }
 
-/* Under reduced motion the wall keeps drifting, at a third of the speed. Swap
-   this for `animation: none` to stop it instead. */
-@media (prefers-reduced-motion: reduce) {
-  .hero-wall-col {
-    animation-duration: calc(var(--drift) * 3);
+  .pond .asagi {
+    left: 45%;
+    top: 85%;
+    transform: translate(-50%, -50%) rotate(171deg) scale(.89);
   }
 }
 
@@ -732,7 +461,7 @@
     scroll-behavior: auto !important;
   }
 
-  *:not(.hero-wall-col),
+  *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;

@@ -108,7 +108,7 @@ export function WorkCard({
             </div>
 
             <div className="work-dialog-zoom">
-              <div className="w-[360px]">
+              <div className="w-[min(360px,calc(92vw-34px))]">
                 {/* Not interactive: this copy lives inside the card's `group`, so
                     the hover lift and 1.03 inner scale would fire whenever the
                     pointer sat over the card behind the dialog — cropping the

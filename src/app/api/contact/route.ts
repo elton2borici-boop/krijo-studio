@@ -48,35 +48,36 @@ const contactSchema = z.object({
     .string()
     .trim()
     .min(2, "Emri duhet të ketë të paktën 2 karaktere.")
-    .max(120),
+    .max(120, "Emri duhet të ketë deri në 120 karaktere."),
   email: z
     .string()
     .trim()
     .toLowerCase()
+    .max(254, "Email-i duhet të ketë deri në 254 karaktere.")
     .pipe(z.email("Email-i nuk është i vlefshëm.")),
   phone: z
     .string()
     .trim()
-    .max(40)
+    .max(40, "Telefoni duhet të ketë deri në 40 karaktere.")
     .optional()
     .nullable()
     .transform((v) => v || null),
   business: z
     .string()
     .trim()
-    .max(120)
+    .max(120, "Emri i biznesit duhet të ketë deri në 120 karaktere.")
     .optional()
     .nullable()
     .transform((v) => v || null),
   package: z
-    .enum(INTEREST_IDS)
+    .enum(INTEREST_IDS, "Zgjidh një pako të vlefshme.")
     .optional()
     .nullable(),
   message: z
     .string()
     .trim()
     .min(10, "Mesazhi duhet të ketë të paktën 10 karaktere.")
-    .max(4000),
+    .max(4000, "Mesazhi duhet të ketë deri në 4000 karaktere."),
   website: z.string().optional(), // honeypot
 });
 
@@ -131,24 +132,23 @@ export async function POST(req: Request) {
 
   const ip = clientIp(req);
 
-  const tooManyForBrowser =
-    countContactsSinceByToken(RATE_WINDOW_SECONDS, token) >= MAX_PER_TOKEN;
-  const tooManyForIp =
-    ip !== null && countContactsSinceByIp(RATE_WINDOW_SECONDS, ip) >= MAX_PER_IP;
-
-  if (tooManyForBrowser || tooManyForIp) {
-    return withToken(
-      NextResponse.json(
-        {
-          error:
-            "Ke dërguar shumë mesazhe. Provo përsëri pas disa minutash ose na shkruaj me email.",
-        },
-        { status: 429 }
-      )
-    );
-  }
-
   try {
+    // The first limit check also opens SQLite and runs migrations.
+    if (
+      countContactsSinceByToken(RATE_WINDOW_SECONDS, token) >= MAX_PER_TOKEN ||
+      (ip !== null && countContactsSinceByIp(RATE_WINDOW_SECONDS, ip) >= MAX_PER_IP)
+    ) {
+      return withToken(
+        NextResponse.json(
+          {
+            error:
+              "Ke dërguar shumë mesazhe. Provo përsëri pas disa minutash ose na shkruaj me email.",
+          },
+          { status: 429 }
+        )
+      );
+    }
+
     const row = insertContact({
       name: data.name,
       email: data.email,
@@ -168,7 +168,7 @@ export async function POST(req: Request) {
 
     return withToken(NextResponse.json({ ok: true, id: row.id }, { status: 201 }));
   } catch (err) {
-    console.error("[contact] insert failed:", err);
+    console.error("[contact] submission failed:", err);
     return withToken(
       NextResponse.json(
         { error: "Diçka shkoi keq në server. Provo përsëri." },

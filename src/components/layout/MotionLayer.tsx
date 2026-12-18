@@ -5,19 +5,10 @@ import { useEffect } from "react";
 /**
  * Progressive enhancement only — applies the `.reveal` class via JS so content
  * stays visible without JS. IntersectionObserver, so nothing runs on scroll.
- * Also pauses the hero wall while the hero is off-screen.
  */
 export function MotionLayer() {
   useEffect(() => {
-    const wall = document.querySelector<HTMLElement>(".hero-wall");
-    const wallObserver = new IntersectionObserver(([entry]) => {
-      wall?.classList.toggle("is-paused", !entry.isIntersecting);
-    });
-    if (wall) wallObserver.observe(wall);
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return () => wallObserver.disconnect();
-    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -41,7 +32,6 @@ export function MotionLayer() {
     });
 
     return () => {
-      wallObserver.disconnect();
       observer.disconnect();
     };
   }, []);

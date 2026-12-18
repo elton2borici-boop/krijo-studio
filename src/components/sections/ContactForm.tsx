@@ -4,19 +4,19 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { packages, formatPrice, OTHER_OPTION } from "@/content/packages";
 import { Button } from "@/components/ui/Button";
+import { usePackageSelection } from "./PackageSelection";
 
 const interestOptions = [
   ...packages.map((p) => ({
-    id: p.id as string,
+    id: p.id,
     label: `${p.name} · ${formatPrice(p)}`,
-    starred: p.starred,
   })),
-  { ...OTHER_OPTION, starred: false },
+  OTHER_OPTION,
 ];
 
 /** The enquiry form, and its thank-you state once sent. */
 export function ContactForm() {
-  const [sent, setSent] = useState(false);
+  const { interest, choose, sent, confirm } = usePackageSelection();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const thanksRef = useRef<HTMLDivElement>(null);
@@ -45,7 +45,7 @@ export function ContactForm() {
         setError(data?.error || "Diçka shkoi keq. Provo përsëri.");
         return;
       }
-      setSent(true);
+      confirm();
     } catch {
       setError("Nuk u lidh me serverin.");
     } finally {
@@ -72,7 +72,7 @@ export function ContactForm() {
       </p>
       <button
         type="button"
-        onClick={() => setSent(false)}
+        onClick={() => choose()}
         className="link-underline mt-10 text-sm font-medium text-accent"
       >
         Dërgo një mesazh tjetër →
@@ -95,11 +95,11 @@ export function ContactForm() {
       />
 
       <div className="flex flex-col gap-5">
-        <Field label="Emri" name="name" autoComplete="name" placeholder="Arben Hoxha" required />
-        <Field label="Email" name="email" type="email" autoComplete="email" placeholder="emri@biznesi.al" required />
+        <Field label="Emri" name="name" minLength={2} maxLength={120} autoComplete="name" placeholder="Arben Hoxha" required />
+        <Field label="Email" name="email" type="email" maxLength={254} autoComplete="email" placeholder="emri@biznesi.al" required />
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Telefon" name="phone" type="tel" autoComplete="tel" placeholder="+355 69 ..." />
-          <Field label="Biznesi" name="business" autoComplete="organization" placeholder="Aroma Café" />
+          <Field label="Telefon" name="phone" type="tel" maxLength={40} autoComplete="tel" placeholder="+355 69 ..." />
+          <Field label="Biznesi" name="business" maxLength={120} autoComplete="organization" placeholder="Aroma Café" />
         </div>
 
         <fieldset>
@@ -116,7 +116,8 @@ export function ContactForm() {
                   type="radio"
                   name="package"
                   value={p.id}
-                  defaultChecked={p.starred}
+                  checked={interest === p.id}
+                  onChange={() => choose(p.id)}
                   className="sr-only"
                 />
                 {/* Drawn radio mark, so the selected state doesn't rely on
@@ -136,6 +137,8 @@ export function ContactForm() {
         <Field
           label="Trego pak për projektin"
           name="message"
+          minLength={10}
+          maxLength={4000}
           textarea
           placeholder="Kam një restorant në Tiranë dhe dua një faqe me menu, rezervime online..."
           required
@@ -182,6 +185,8 @@ function Field({
   required,
   textarea,
   autoComplete,
+  minLength,
+  maxLength,
 }: {
   label: string;
   name: string;
@@ -190,6 +195,8 @@ function Field({
   required?: boolean;
   textarea?: boolean;
   autoComplete?: string;
+  minLength?: number;
+  maxLength: number;
 }) {
   const id = `kontakt-${name}`;
   // A bounded box (line-strong clears the 3:1 non-text contrast floor) reads
@@ -211,6 +218,8 @@ function Field({
           id={id}
           name={name}
           rows={4}
+          minLength={minLength}
+          maxLength={maxLength}
           required={required}
           placeholder={placeholder}
           className={`${inputClasses} resize-y leading-relaxed`}
@@ -220,6 +229,8 @@ function Field({
           id={id}
           name={name}
           type={type}
+          minLength={minLength}
+          maxLength={maxLength}
           required={required}
           placeholder={placeholder}
           autoComplete={autoComplete}

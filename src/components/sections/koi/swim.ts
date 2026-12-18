@@ -11,13 +11,15 @@ const angleDelta = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
  * open water are above and below the copy instead of beside it. */
 export function createSwimmer(width: number, height: number, second: boolean) {
   const narrow = width < 900;
-  const length = (second ? 0.89 : 1) * (narrow
-    ? Math.min(width * 0.56, height * 0.29)
-    : Math.min(width * 0.3, height * 0.49, 460));
+  const length = (second ? 0.91 : 1) * (narrow
+    ? Math.min(width * 0.59, height * 0.32)
+    : Math.min(width * 0.34, height * 0.55, 510));
   const rx = width * (narrow ? 0.37 : 0.38);
   const ry = height * (narrow ? 0.335 : 0.32);
   const centerY = height * 0.53;
-  let arc = (narrow ? -1.18 : 0.45) + (second ? Math.PI : 0);
+  // Stagger narrow-screen turns so both fish don't dive under the copy
+  // at once. Keep the same angular speed there to maintain that spacing.
+  let arc = narrow ? (second ? 1.26 : -0.73) : 0.45 + (second ? Math.PI : 0);
   let phase = second ? 4.2 : 0.8;
   let speed = 0.19;
   let strength = 0.6;
@@ -54,7 +56,7 @@ export function createSwimmer(width: number, height: number, second: boolean) {
     // curiosity about the pointer, but neither teleports the spine.
     const stroke = 0.5 + 0.5 * Math.sin(time * 1.72 + (second ? 2 : 0));
     const cruise = 0.14 + 0.11 * stroke;
-    arc = advance(arc, dt * cruise * length, time);
+    arc = narrow ? arc + dt * 0.19 : advance(arc, dt * cruise * length, time);
     const goal = lure ?? route(advance(arc, 0.15 * length, time), time);
     let dx = goal.x - head.x;
     let dy = goal.y - head.y;

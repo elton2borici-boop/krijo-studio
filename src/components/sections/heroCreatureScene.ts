@@ -8,9 +8,9 @@ export function mountCreatures(host: HTMLElement, images: HTMLImageElement[]) {
   const hero = host.closest("section")!;
   const text = hero.querySelector<HTMLElement>(".hero-copy")!;
   const canvas = document.createElement("canvas");
-  const gl = canvas.getContext("webgl2", { alpha: true, powerPreference: "low-power" });
-  if (!gl) return;
-  const context = gl;
+  const context = canvas.getContext("webgl2", { alpha: true, powerPreference: "low-power" });
+  if (!context) return;
+  const lost = () => context.isContextLost();
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
   const renderer = new WebGLRenderer({ canvas, context, alpha: true });
@@ -45,6 +45,7 @@ export function mountCreatures(host: HTMLElement, images: HTMLImageElement[]) {
       camera.updateProjectionMatrix();
       swimmers = [createSwimmer(width, height, false), createSwimmer(width, height, true)];
       time = wakeAt = 0;
+      for (const ring of ripples) ring.reset();
       lure = null;
     }
     const box = text.getBoundingClientRect();
@@ -73,12 +74,12 @@ export function mountCreatures(host: HTMLElement, images: HTMLImageElement[]) {
   }
 
   function render() {
-    if (!swimmers.length || context.isContextLost()) return;
+    if (!swimmers.length || lost()) return;
     swimmers.forEach((fish, i) => skins[i].draw(fish, time));
     pellet.visible = !!lure?.food;
     for (const ring of ripples) ring.draw(time);
     renderer.render(scene, camera);
-    host.dataset.ready = "true";
+    if (!host.dataset.ready) host.dataset.ready = "true";
   }
 
   let raf = 0;
@@ -101,7 +102,7 @@ export function mountCreatures(host: HTMLElement, images: HTMLImageElement[]) {
     });
     if (time >= wakeAt) {
       const fish = swimmers[wakeIndex++ % swimmers.length];
-      ripples[nextRing++ % ripples.length].start(fish.head.x, fish.head.y, time, fish.length * 0.36, 0.45);
+      ripples[nextRing++ % ripples.length].start(fish.head.x, fish.head.y, time, fish.length * 0.38, 0.64);
       wakeAt = time + 1.8;
     }
     render();
@@ -109,8 +110,8 @@ export function mountCreatures(host: HTMLElement, images: HTMLImageElement[]) {
 
   function sync() {
     cancelAnimationFrame(raf);
-    if (context.isContextLost()) delete host.dataset.ready;
-    if (paused || !visible || document.hidden || context.isContextLost()) return;
+    if (lost()) delete host.dataset.ready;
+    if (paused || !visible || document.hidden || lost()) return;
     last = performance.now();
     raf = requestAnimationFrame(frame);
   }

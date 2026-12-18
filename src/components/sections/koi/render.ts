@@ -33,14 +33,15 @@ const skin = /* glsl */ `
     vec2 p = pond * .041;
     vec2 swell = vec2(sin(p.y + .9*time), cos(p.x - .6*time));
     vec2 uv = vUv + .002 * swell;
-    vec4 color = texture2D(artwork, uv);
+    // A small negative mip bias keeps the edges of individual scales.
+    vec4 color = texture2D(artwork, uv, -.45);
     p += .62 * swell;
     float light = sin(p.x + time) + sin(p.y - .7*time) + sin(p.x + p.y + .5*time);
     float shine = pow(max(0., 1. - abs(light) * .52), 7.);
     color.rgb += (.13 * shine + .035 * light) * vec3(.75,.93,1.);
     vec2 d = max(abs(pond - copy.xy) - copy.zw, 0.);
-    float surface = smoothstep(0., 70., length(d));
-    color.a *= .09 + .91 * surface;
+    float surface = smoothstep(0., 42., length(d));
+    color.a *= .12 + .88 * surface;
     gl_FragColor = color;
   }
 `;
@@ -62,9 +63,30 @@ export function koiMesh(image: HTMLImageElement, copy: Vector4) {
   material.forceSinglePass = true;
   const mesh = new Mesh(geometry, material);
   mesh.frustumCulled = false;
+  // A coarse mip level gives the projected silhouette a soft penumbra
+  // without an extra blur pass or duplicating the swimming geometry.
+  const shadow = new Mesh(geometry, new ShaderMaterial({
+    uniforms: { artwork: { value: artwork } },
+    vertexShader,
+    fragmentShader: /* glsl */ `
+      varying vec2 vUv;
+      uniform sampler2D artwork;
+      void main() {
+        gl_FragColor = vec4(.0, .025, .07, .62 * textureLod(artwork, vUv, 5.).a);
+      }
+    `,
+    side: DoubleSide,
+    depthWrite: false,
+    transparent: true,
+  }));
+  shadow.material.forceSinglePass = true;
+  shadow.frustumCulled = false;
+  shadow.renderOrder = -1;
+  mesh.add(shadow);
 
   function draw(fish: ReturnType<typeof createSwimmer>, time: number) {
     material.uniforms.time.value = time;
+    shadow.position.set(fish.length * .04, fish.length * .07, 0);
     const halfWidth = fish.length * image.naturalHeight / image.naturalWidth / 2;
     fish.pose(time, (i, x, y, nx, ny, fold) => {
       for (let r = 0; r <= ROWS; r++) {
@@ -83,6 +105,7 @@ export function koiMesh(image: HTMLImageElement, copy: Vector4) {
     dispose() {
       geometry.dispose();
       artwork.dispose();
+      shadow.material.dispose();
       material.dispose();
     },
   };
@@ -121,6 +144,9 @@ export function rippleMesh() {
   let born = -Infinity;
   return {
     mesh,
+    reset() {
+      born = -Infinity;
+    },
     start(x: number, y: number, time: number, size: number, intensity: number) {
       born = time;
       mesh.position.set(x, y, 0);

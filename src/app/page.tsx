@@ -3,6 +3,7 @@ import { Hero } from "@/components/sections/Hero";
 import { Services } from "@/components/sections/Services";
 import { Format } from "@/components/sections/Format";
 import { Pricing } from "@/components/sections/Pricing";
+import { PackageSelection } from "@/components/sections/PackageSelection";
 import { Process } from "@/components/sections/Process";
 import { Faq } from "@/components/sections/Faq";
 import { Contact } from "@/components/sections/Contact";
@@ -23,11 +24,13 @@ export default function Home() {
       <main id="permbajtja" className="relative flex-1">
         <Hero />
         <Format />
-        <Pricing />
-        <Services />
-        <Process />
-        <Faq />
-        <Contact />
+        <PackageSelection>
+          <Pricing />
+          <Services />
+          <Process />
+          <Faq />
+          <Contact />
+        </PackageSelection>
       </main>
       <Footer />
       <MotionLayer />

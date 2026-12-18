@@ -1,6 +1,6 @@
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { ButtonLink } from "@/components/ui/Button";
+import { PackageLink } from "./PackageSelection";
 import { CheckIcon } from "@/components/ui/CheckIcon";
 import { cn } from "@/lib/utils";
 import { packages, priceUnit } from "@/content/packages";
@@ -74,14 +74,9 @@ export function Pricing() {
             </ul>
 
             <div className="mt-auto pt-8">
-              <ButtonLink
-                href="#kontakt"
-                variant={p.starred ? "primary" : "secondary"}
-                className="w-full justify-between"
-              >
-                <span>{p.cta}</span>
-                <span aria-hidden>→</span>
-              </ButtonLink>
+              <PackageLink id={p.id}>
+                <span>{p.cta}<span className="sr-only">: {p.name}</span></span>
+              </PackageLink>
             </div>
           </li>
         ))}

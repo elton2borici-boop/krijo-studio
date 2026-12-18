@@ -20,53 +20,26 @@ export default async function Image() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#fbfaf7",
+          background: "#0c1830",
           padding: "72px 80px",
-          position: "relative",
         }}
       >
-        {/* Mesh glow, echoing the hero */}
-        <div
-          style={{
-            position: "absolute",
-            top: -160,
-            left: -120,
-            width: 620,
-            height: 620,
-            borderRadius: "50%",
-            background:
-              "radial-gradient(circle, rgba(31,95,191,0.16), rgba(251,250,247,0) 62%)",
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            bottom: -220,
-            right: -120,
-            width: 580,
-            height: 580,
-            borderRadius: "50%",
-            background:
-              "radial-gradient(circle, rgba(31,95,191,0.08), rgba(251,250,247,0) 64%)",
-          }}
-        />
-
         <div
           style={{
             display: "flex",
             fontSize: 30,
             fontWeight: 700,
-            color: "#15181d",
+            color: "#eef2f8",
             letterSpacing: "-0.02em",
           }}
         >
-          krijo<span style={{ color: "#1f5fbf" }}>.</span>
+          krijo<span style={{ color: "#8ab4f8" }}>.</span>
           <span
             style={{
               marginLeft: 18,
               fontSize: 20,
               fontWeight: 400,
-              color: "#4e535c",
+              color: "#a9b6cc",
               alignSelf: "center",
             }}
           >
@@ -80,7 +53,7 @@ export default async function Image() {
               display: "flex",
               fontSize: 82,
               fontWeight: 800,
-              color: "#15181d",
+              color: "#eef2f8",
               letterSpacing: "-0.035em",
               lineHeight: 1.02,
             }}
@@ -92,7 +65,7 @@ export default async function Image() {
               display: "flex",
               fontSize: 82,
               fontWeight: 800,
-              color: "#1f5fbf",
+              color: "#eef2f8",
               letterSpacing: "-0.035em",
               lineHeight: 1.02,
             }}
@@ -104,7 +77,7 @@ export default async function Image() {
               display: "flex",
               marginTop: 28,
               fontSize: 28,
-              color: "#4e535c",
+              color: "#a9b6cc",
             }}
           >
             Zhvillim, hosting dhe mirëmbajtje — gjithçka në një vend.

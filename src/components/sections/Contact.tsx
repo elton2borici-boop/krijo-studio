@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { EdgeFade } from "@/components/ui/EdgeFade";
+import { CopyButton } from "@/components/ui/CopyButton";
 import { Section } from "@/components/ui/Section";
 import { site, addressLine, telHref, whatsappHref } from "@/lib/site";
 import { ContactForm } from "./ContactForm";
@@ -69,37 +70,38 @@ export function Contact() {
         <div className="lg:col-span-5">
           <h2
             id="kontakt-titulli"
-            className="font-display text-5xl font-extrabold leading-[1.02] tracking-tight text-fg sm:text-6xl"
+            className="font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-fg sm:text-5xl"
           >
-            Le të flasim.
-            <br />
-            Një kafe ose
-            <br />
-            një email.
+            Le të flasim me një kafe ose me një email
           </h2>
 
           <p className="mt-6 max-w-md text-lg leading-relaxed text-fg-muted">
-            Plotëso formularin këtu ose na shkruaj drejtpërdrejt &mdash;
-            përgjigjemi brenda 24 orësh, me një propozim falas e pa asnjë
-            angazhim.
+            Plotëso formularin ose na shkruaj drejtpërdrejt. Përgjigjemi brenda
+            24 orësh, me një propozim falas e pa asnjë angazhim.
           </p>
 
           <dl className="mt-10 flex flex-col text-sm">
             {details.map((d) => (
               <div
                 key={d.term}
-                className="grid grid-cols-[5rem_1fr] gap-3 border-t border-hairline py-4"
+                className="grid min-h-14 grid-cols-[3.5rem_1fr] items-center sm:grid-cols-[5rem_1fr] gap-3 border-t border-hairline py-1.5"
               >
-                <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-fg-muted">
+                <dt className="text-fg-muted">
                   {d.term}
                 </dt>
-                <dd className="text-fg">
+                <dd className="flex min-w-0 items-center justify-between gap-x-2 text-fg">
                   {d.href ? (
-                    <a href={d.href} className="link-underline">
+                    <a
+                      href={d.href}
+                      className="link-underline inline-flex min-h-11 min-w-0 items-center break-all"
+                    >
                       {d.value}
                     </a>
                   ) : (
                     d.value
+                  )}
+                  {d.term === "Email" && (
+                    <CopyButton value={d.value} label="adresën e email-it" />
                   )}
                 </dd>
               </div>

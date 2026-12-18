@@ -3,19 +3,22 @@
 import { useEffect, useState } from "react";
 import { Logo } from "./Logo";
 import { ButtonLink } from "@/components/ui/Button";
+import { IconSwap } from "@/components/ui/IconSwap";
+import { durationForUse } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-/** Single primary navigation surface — footer handles fine-grain jumps. */
+/** Three places to go, plus the button. "Kontakt" was a fourth link to the
+    same spot as the button; the footer handles fine-grain jumps. */
 const links = [
   { href: "#punet", label: "Puna jonë" },
   { href: "#cmimet", label: "Çmimet" },
   { href: "#sherbimet", label: "Shërbimet" },
-  { href: "#kontakt", label: "Kontakt" },
 ];
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [opens, setOpens] = useState(0);
   const [active, setActive] = useState("");
 
   // Scroll-spy and the frosted bar both come from IntersectionObserver, so
@@ -77,91 +80,96 @@ export function Navbar() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6">
+      {/* The bar itself grows to hold the phone menu; nothing drops out of it. */}
       <div
         className={cn(
-          "mx-auto flex w-full max-w-6xl items-center justify-between gap-4 rounded-card border px-4 py-2.5 transition-[background-color,border-color,box-shadow] duration-300",
+          "mx-auto w-full max-w-6xl rounded-card border transition-[background-color,border-color,box-shadow] duration-200",
           // At the top it sits on the navy hero, so it borrows the hero's
-          // palette; once scrolled it becomes the frosted light bar.
-          scrolled || open ? "nav-surface" : "ink-tokens border-transparent"
+          // palette; once scrolled it becomes the frosted bar.
+          scrolled || open ? "nav-surface" : "ink-tokens border-transparent",
+          open && "bg-surface"
         )}
       >
-        <Logo />
+        <div className="flex items-center justify-between gap-4 py-1.5 pr-1.5 pl-4">
+          <Logo />
 
-        <nav className="hidden lg:block" aria-label="Navigimi kryesor">
-          <ul className="flex items-center gap-8">
-            {links.map((l) => {
-              const isActive = active === l.href.slice(1);
-              return (
-                <li key={l.href}>
-                  <a
-                    href={l.href}
-                    aria-current={isActive ? "true" : undefined}
-                    className={cn(
-                      // The underline is the "new" effect: it slides in under
-                      // the current section's link as you scroll.
-                      "relative py-1 text-sm font-medium transition-colors duration-200 hover:text-fg",
-                      "after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:rounded-full after:bg-accent after:transition-transform after:duration-300 after:ease-out-soft",
-                      isActive
-                        ? "text-fg after:scale-x-100"
-                        : "text-fg-muted after:scale-x-0"
-                    )}
-                  >
-                    {l.label}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+          <nav className="hidden lg:block" aria-label="Navigimi kryesor">
+            <ul className="flex items-center">
+              {links.map((l) => {
+                const isActive = active === l.href.slice(1);
+                return (
+                  <li key={l.href}>
+                    {/* Used constantly, so the marker just appears. */}
+                    <a
+                      href={l.href}
+                      aria-current={isActive ? "true" : undefined}
+                      className={cn(
+                        "relative flex h-11 items-center px-5 text-sm font-medium hover:text-fg",
+                        isActive
+                          ? "text-fg after:absolute after:inset-x-5 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-accent"
+                          : "text-fg-muted"
+                      )}
+                    >
+                      {l.label}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
 
-        <div className="flex items-center gap-2">
-          <ButtonLink href="#kontakt" size="sm" className="hidden lg:inline-flex">
-            Merr ofertë falas
-          </ButtonLink>
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls="menu-celular"
-            onClick={() => setOpen((o) => !o)}
-            className="inline-flex h-9 items-center rounded-control border border-hairline-strong px-4 text-sm font-semibold text-fg transition-colors hover:border-accent hover:text-accent lg:hidden"
-          >
-            {open ? "Mbyll" : "Menu"}
-          </button>
+          <div className="flex items-center gap-1">
+            <ButtonLink href="#kontakt" size="sm" onClick={() => setOpen(false)}>
+              <span>
+                Merr ofertë<span className="hidden sm:inline"> falas</span>
+              </span>
+            </ButtonLink>
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls="menu-celular"
+              aria-label={open ? "Mbyll menunë" : "Hap menunë"}
+              onClick={() => {
+                if (!open) setOpens((n) => n + 1);
+                setOpen(!open);
+              }}
+              className="press grid size-11 place-items-center rounded-control text-fg hover:text-accent lg:hidden"
+            >
+              <IconSwap
+                icons={["menu", "close"]}
+                active={open ? "close" : "menu"}
+                className="size-5"
+              />
+            </button>
+          </div>
         </div>
-      </div>
 
-      {open && (
         <div
           id="menu-celular"
-          className="card mx-auto mt-2 max-w-6xl p-2 shadow-raised lg:hidden"
+          inert={!open}
+          className={cn(
+            "grid transition-[grid-template-rows] ease-out-soft lg:hidden",
+            open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+          )}
+          style={{ transitionDuration: `${durationForUse(opens)}ms` }}
         >
-          <nav aria-label="Menuja për celular">
-            <ul>
+          <nav aria-label="Menuja për celular" className="overflow-hidden">
+            <ul className="px-2 pb-2">
               {links.map((l) => (
                 <li key={l.href}>
                   <a
                     href={l.href}
                     onClick={() => setOpen(false)}
-                    className="flex items-center justify-between rounded-control px-4 py-3.5 text-base font-medium text-fg transition-colors hover:bg-canvas-raised"
+                    className="flex min-h-14 items-center rounded-control px-2 font-display text-xl font-bold text-fg active:bg-canvas-raised"
                   >
                     {l.label}
-                    <span aria-hidden className="text-accent">→</span>
                   </a>
                 </li>
               ))}
-              <li className="p-2">
-                <ButtonLink
-                  href="#kontakt"
-                  onClick={() => setOpen(false)}
-                  className="w-full"
-                >
-                  Merr ofertë falas
-                </ButtonLink>
-              </li>
             </ul>
           </nav>
         </div>
-      )}
+      </div>
     </header>
   );
 }

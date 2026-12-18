@@ -6,7 +6,7 @@ export const faqs = [
   },
   {
     q: "A mund ta përditësoj vetë faqen pas dorëzimit?",
-    a: "Po. Çdo faqe vjen me një panel administrimi të thjeshtë në shqip, plus një trajnim falas (~30 min) që të ndihesh i sigurt.",
+    a: "Po, çdo faqe vjen me një panel administrimi të thjeshtë në shqip, plus një trajnim falas (~30 min) që të ndihesh i sigurt.",
   },
   {
     q: "Si funksionon pagesa?",
@@ -18,7 +18,7 @@ export const faqs = [
   },
   {
     q: "A ofroni faktura me TVSH?",
-    a: "Po. Çmimet janë në Euro, me TVSH të përfshirë, dhe faturën e lëshojmë sipas rregullave në fuqi.",
+    a: "Po, çmimet janë në Euro, me TVSH të përfshirë, dhe faturën e lëshojmë sipas rregullave në fuqi.",
   },
   {
     q: "Po nëse nuk më pëlqen dizajni?",

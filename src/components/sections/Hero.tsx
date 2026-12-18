@@ -8,7 +8,7 @@ import { HeroCreature } from "./HeroCreature";
     between the two. */
 export function Hero() {
   return (
-    <section className="tone-ink relative isolate pt-32 pb-52 sm:pt-40 sm:pb-64 lg:pb-68">
+    <section className="tone-ink relative isolate overflow-x-clip pt-32 pb-52 sm:pt-40 sm:pb-64 lg:pb-68">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <HeroWall />
         <HeroCreature />
@@ -17,8 +17,8 @@ export function Hero() {
 
       <Container>
         <div className="hero-copy mx-auto flex max-w-4xl flex-col items-center text-center">
-          <h1 className="font-display text-5xl font-extrabold leading-[1.02] tracking-tight text-fg sm:text-6xl lg:text-8xl">
-            Krijojmë faqe që <span className="text-accent">punojnë.</span>
+          <h1 className="wipe-in font-display text-5xl font-extrabold leading-[1.02] tracking-tight text-fg sm:text-6xl lg:text-8xl">
+            Krijojmë faqe që punojnë.
           </h1>
 
           <p className="mx-auto mt-7 max-w-xl text-pretty text-lg leading-relaxed sm:text-xl">

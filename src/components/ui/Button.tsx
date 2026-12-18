@@ -4,7 +4,7 @@ type Variant = "primary" | "secondary";
 type Size = "sm" | "md";
 
 const base =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control font-semibold transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control font-semibold press disabled:pointer-events-none disabled:opacity-50";
 
 const variants: Record<Variant, string> = {
   primary:
@@ -14,7 +14,7 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-9 px-4 text-sm",
+  sm: "h-11 px-4 text-sm",
   md: "h-12 px-6 text-sm",
 };
 
@@ -39,7 +39,7 @@ export function ButtonLink({
   size,
   className,
   ...props
-}: Common & React.AnchorHTMLAttributes<HTMLAnchorElement>) {
+}: Common & React.ComponentProps<"a"> & { "data-interest"?: string }) {
   return (
     <a className={buttonClasses({ variant, size, className })} {...props} />
   );
@@ -51,7 +51,7 @@ export function Button({
   className,
   type = "button",
   ...props
-}: Common & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+}: Common & React.ComponentProps<"button">) {
   return (
     <button
       type={type}

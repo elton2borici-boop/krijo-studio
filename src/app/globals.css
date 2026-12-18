@@ -241,20 +241,17 @@
     );
   }
 
-  /* Interactive card: lifts a touch and firms its edge on hover. */
-  .card-hover {
+  /* Anything you press gives a little under the finger, at once. */
+  .press {
     transition:
-      transform 0.25s var(--ease-out-soft),
-      box-shadow 0.25s var(--ease-out-soft),
-      border-color 0.25s ease;
+      scale 0.12s var(--ease-out-soft),
+      color 0.15s ease,
+      background-color 0.15s ease,
+      border-color 0.15s ease;
   }
 
-  @media (hover: hover) {
-    .card-hover:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-raised);
-      border-color: var(--line-strong);
-    }
+  .press:active {
+    scale: 0.97;
   }
 
   /* Fixed nav once scrolled: translucent over content, opaque fallback. */
@@ -297,19 +294,19 @@
    where the wall and the koi pass through the type. */
 .hero-copy {
   position: relative;
-  overflow-x: clip;
 }
 
+/* Wider than the copy, and clear by its own edges, so it has no outline. */
 .hero-copy::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -2.75rem 0;
+  inset: -6rem -14rem;
   pointer-events: none;
   background: radial-gradient(
-    ellipse 140% 78% at center,
+    ellipse 50% 50% at center,
     color-mix(in srgb, var(--canvas) 92%, transparent) 0%,
-    color-mix(in srgb, var(--canvas) 84%, transparent) 58%,
+    color-mix(in srgb, var(--canvas) 84%, transparent) 62%,
     transparent 100%
   );
 }
@@ -327,7 +324,7 @@
   --wall-ink: color-mix(in srgb, var(--fg) 36%, transparent);
   --wall-soft: color-mix(in srgb, var(--fg) 24%, transparent);
   --wall-accent: color-mix(in srgb, var(--accent-fill) 90%, transparent);
-  /* Fades top, bottom and sides, and quiets the wall behind the headline. */
+  /* Fades top, bottom and sides, and dims the wall behind the headline. */
   -webkit-mask-image:
     linear-gradient(to bottom, transparent 0%, #000 16%, #000 62%, transparent 100%),
     linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%),
@@ -631,54 +628,45 @@
 }
 
 /* =============================================================================
-   Portfolio lightbox
+   Portfolio lightbox — a full-viewport stage with no panel of its own: the
+   thumbnail grows into it (see WorkCard) and everything else goes dark.
    ========================================================================== */
 
 .work-dialog {
-  margin: auto;
-  max-width: min(92vw, 860px);
-  max-height: 92vh;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
   padding: 0;
   overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--canvas);
+  border: 0;
+  background: transparent;
   color: var(--fg);
-  box-shadow: var(--shadow-overlay);
 }
 
 .work-dialog::backdrop {
-  background: rgb(10 12 15 / 0.55);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  background: rgb(6 8 12 / 0.96);
+  transition: opacity 0.22s ease;
 }
 
-.work-dialog[open] {
-  animation: dialog-in 0.22s var(--ease-out-soft);
+.work-dialog-bar {
+  transition: opacity 0.16s ease;
 }
 
-@keyframes dialog-in {
+.work-dialog[open]::backdrop,
+.work-dialog[open] .work-dialog-bar {
+  animation: appear 0.22s ease;
+}
+
+.work-dialog[data-closing]::backdrop,
+.work-dialog[data-closing] .work-dialog-bar {
+  opacity: 0;
+}
+
+@keyframes appear {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.99);
-  }
-}
-
-/* The mocks are authored at ~360px with 6–13px type. `zoom` scales layout as
-   well as text, so the frame grows with its contents. */
-.work-dialog-zoom {
-  zoom: 2;
-}
-
-@media (max-width: 820px) {
-  .work-dialog-zoom {
-    zoom: 1.4;
-  }
-}
-
-@media (max-width: 560px) {
-  .work-dialog-zoom {
-    zoom: 1;
   }
 }
 
@@ -686,62 +674,195 @@
    Motion
    ========================================================================== */
 
-/* Scroll reveal — class added by MotionLayer; absent without JS, so content
-   stays visible for no-JS users. */
-.reveal {
+/* Nothing animates on scroll. Motion answers an action or stages one entrance,
+   and every response finishes in under 400ms. */
+
+/* Wipes: a mask uncovers the element along its edge. The negative insets leave
+   room for descenders and dots that overhang the line box. */
+.wipe-in {
+  animation: wipe-in 0.7s var(--ease-out-soft) backwards;
+}
+
+.wipe-down {
+  animation: wipe-down var(--wipe, 380ms) var(--ease-out-soft) backwards;
+}
+
+@keyframes wipe-in {
+  from {
+    clip-path: inset(-10% 100% -20% -5%);
+  }
+  to {
+    clip-path: inset(-10% -5% -20% -5%);
+  }
+}
+
+@keyframes wipe-down {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* Icons that trade places through a blur (see IconSwap). */
+.icon-swap {
+  display: grid;
+}
+
+.icon-swap > svg {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
   opacity: 0;
-  transform: translateY(16px);
+  filter: blur(4px);
+  scale: 0.6;
   transition:
-    opacity 0.7s var(--ease-out-soft),
-    transform 0.7s var(--ease-out-soft);
+    opacity 0.2s ease,
+    filter 0.2s ease,
+    scale 0.2s var(--ease-out-soft);
 }
 
-.reveal.is-visible,
-.reveal:focus-within {
+.icon-swap > svg[data-active="true"] {
   opacity: 1;
-  transform: none;
+  filter: blur(0);
+  scale: 1;
 }
 
-/* Children marked .stagger rise in sequence once their section reveals.
-   Order comes from --i (set inline); without JS nothing is hidden. */
-.reveal .stagger > * {
-  opacity: 0;
-  transform: translateY(12px);
+.icon-swap > svg[data-active="true"] .icon-spin {
+  transform-origin: center;
+  animation: icon-spin 0.8s linear infinite;
+}
+
+@keyframes icon-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* One pulse, once, on the thing that just succeeded. */
+.pulse-confirm {
+  animation:
+    pulse-ring 0.6s var(--ease-out-soft),
+    pulse-pop 0.35s var(--ease-out-soft);
+}
+
+@keyframes pulse-ring {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 14px transparent;
+  }
+}
+
+@keyframes pulse-pop {
+  40% {
+    scale: 1.05;
+  }
+}
+
+.draw-check {
+  stroke-dasharray: 1;
+  animation: draw-check 0.32s 0.12s ease-out backwards;
+}
+
+@keyframes draw-check {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Pointing at one item dims its siblings. */
+.stage-focus > * {
+  transition: opacity 0.2s ease;
+}
+
+@media (hover: hover) {
+  .stage-focus:has(> :hover) > :not(:hover) {
+    opacity: 0.4;
+  }
+}
+
+.stage-focus:has(> * :focus-visible) > :not(:focus-within, :hover) {
+  opacity: 0.4;
+}
+
+/* FAQ: the open row grows in place and the closed ones step back. Browsers
+   without ::details-content open it at once. */
+.faq-item summary {
+  transition: color 0.2s ease;
+}
+
+.faq-list:has([open]) .faq-item:not([open]) summary:not(:hover) {
+  color: var(--fg-muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) {
+    .faq-item {
+      interpolate-size: allow-keywords;
+    }
+
+    .faq-item::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size 0.28s var(--ease-out-soft),
+        content-visibility 0.28s allow-discrete;
+    }
+
+    .faq-item[open]::details-content {
+      block-size: auto;
+    }
+  }
+}
+
+/* Process handle: springs to the nearest stop when let go. */
+.route-settle {
   transition:
-    opacity 0.6s var(--ease-out-soft),
-    transform 0.6s var(--ease-out-soft);
-  transition-delay: calc(var(--i, 0) * 70ms + 120ms);
+    left 0.34s cubic-bezier(0.3, 1.45, 0.55, 1),
+    width 0.34s cubic-bezier(0.3, 1.45, 0.55, 1);
 }
 
-.reveal.is-visible .stagger > *,
-.reveal:focus-within .stagger > * {
-  opacity: 1;
-  transform: none;
-}
-
-/* Keyboard focus never lands in a half-faded section. */
-.reveal:focus-within {
-  transition: none;
-}
-
+/* Reduced motion: nothing travels, scales or springs. What happens in place
+   stays — masks uncovering, icons blurring across, dimming, and the one ring
+   that confirms — because that is feedback, not movement. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 
-  *:not(.hero-wall-col),
+  *:not(
+      .hero-wall-col,
+      .wipe-in,
+      .wipe-down,
+      .pulse-confirm,
+      .draw-check,
+      .icon-swap > svg,
+      .icon-spin,
+      .stage-focus > *,
+      .faq-item summary,
+      .work-dialog-bar
+    ),
   *::before,
   *::after {
+    transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
 
-  .reveal,
-  .reveal .stagger > * {
-    opacity: 1;
-    transform: none;
+  .icon-swap > svg,
+  .press:active {
+    scale: 1;
+  }
+
+  .pulse-confirm {
+    animation: pulse-ring 0.6s var(--ease-out-soft);
   }
 }

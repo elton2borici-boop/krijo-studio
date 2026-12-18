@@ -28,7 +28,7 @@ Run it while you read (`npm run dev`, then http://localhost:3000). Change someth
 <Hero />          ← big navy top area
 <Format />        ← "Cili format i përshtatet…" picker
 <Pricing />       ← the 4 packages
-<Services />      ← 6 service cards
+<Services />      ← the 6 services
 <Process />       ← 4 steps on the photo
 <Faq />
 <Contact />       ← headline + form on the café photo
@@ -50,7 +50,7 @@ You can edit these without understanding React. They are just lists of text:
 |---|---|
 | `packages.ts` | **The 4 packages and prices.** Change a price here and it updates everywhere: the pricing cards, the hero's "Nga €299", the contact form's options and the Google data. |
 | `faqs.ts` | FAQ questions (`q`) and answers (`a`) |
-| `services.ts` | The 6 service cards |
+| `services.ts` | The 6 services |
 | `process.ts` | The 4 process steps |
 | `formats.ts` | The 4 site types in the "format" picker |
 
@@ -96,7 +96,8 @@ Follow one message through the code:
 ## 8. Small files you can skip for now
 - `privatesia/page.tsx`: the privacy policy page.
 - `sitemap.ts`, `robots.ts`, `opengraph-image.tsx`, `lib/structured-data.ts`: for Google and for the image shown when the link is shared.
-- `MotionLayer.tsx`: the fade-in-on-scroll effect, and pausing the hero wall once it's scrolled out of view.
+- `MotionLayer.tsx`: pauses the hero wall once it's scrolled out of view.
+- `lib/motion.ts`, `ui/IconSwap.tsx`: helpers for the small animations (drag resistance, icons that blur into each other).
 - `next.config.ts`, `tsconfig.json`, `eslint.config.mjs`, `postcss.config.mjs`: project settings.
 - `README.md` (setup) and `CHANGELOG.md` (history of what changed).
 

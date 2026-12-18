@@ -6,7 +6,6 @@
 export type MockId = "gastro" | "law" | "studio" | "shop";
 
 export type FormatItem = {
-  n: string;
   title: string;
   tag: string;
   text: string;
@@ -26,7 +25,6 @@ export type FormatItem = {
 
 export const formats: FormatItem[] = [
   {
-    n: "01",
     title: "Një faqe e vetme",
     tag: "One‑pager",
     text:
@@ -45,7 +43,6 @@ export const formats: FormatItem[] = [
     },
   },
   {
-    n: "02",
     title: "Uebsajt me nënfaqe",
     tag: "Klasik",
     text:
@@ -60,12 +57,11 @@ export const formats: FormatItem[] = [
       domain: "avokatura-arta.al",
       label: "Studio ligjore",
       caption:
-        "Tipografi e qetë dhe shërbime të ndara qartë — besim që në lexim të parë.",
+        "Tipografi e përmbajtur dhe shërbime të ndara qartë, që krijojnë besim që në leximin e parë.",
       mock: "law",
     },
   },
   {
-    n: "03",
     title: "Portfolio",
     tag: "Vizual",
     text:
@@ -84,7 +80,6 @@ export const formats: FormatItem[] = [
     },
   },
   {
-    n: "04",
     title: "Dyqan online",
     tag: "E‑commerce",
     text:

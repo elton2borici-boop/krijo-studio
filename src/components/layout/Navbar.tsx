@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Logo } from "./Logo";
 import { ButtonLink } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
@@ -17,6 +17,8 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("");
+  const header = useRef<HTMLElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
 
   // Scroll-spy and the frosted bar both come from IntersectionObserver, so
   // nothing reads layout on every scroll event.
@@ -67,21 +69,37 @@ export function Navbar() {
     };
   }, []);
 
-  // Escape closes the mobile menu.
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      trigger.current?.focus();
+    };
+    const onOutside = (e: Event) => {
+      if (e.target instanceof Node && !header.current?.contains(e.target)) setOpen(false);
+    };
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const close = () => setOpen(false);
+    desktop.addEventListener("change", close);
+    document.addEventListener("pointerdown", onOutside);
+    document.addEventListener("focusin", onOutside);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      desktop.removeEventListener("change", close);
+      document.removeEventListener("pointerdown", onOutside);
+      document.removeEventListener("focusin", onOutside);
+      window.removeEventListener("keydown", onKey);
+    };
   }, [open]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6">
+    <header ref={header} className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6">
       <div
         className={cn(
           "mx-auto flex w-full max-w-6xl items-center justify-between gap-4 rounded-card border px-4 py-2.5 transition-[background-color,border-color,box-shadow] duration-300",
           // At the top it sits on the navy hero, so it borrows the hero's
-          // palette; once scrolled it becomes the frosted light bar.
+          // palette; once scrolled it becomes the frosted bar.
           scrolled || open ? "nav-surface" : "ink-tokens border-transparent"
         )}
       >
@@ -119,6 +137,7 @@ export function Navbar() {
             Merr ofertë falas
           </ButtonLink>
           <button
+            ref={trigger}
             type="button"
             aria-expanded={open}
             aria-controls="menu-celular"
@@ -133,7 +152,7 @@ export function Navbar() {
       {open && (
         <div
           id="menu-celular"
-          className="card mx-auto mt-2 max-w-6xl p-2 shadow-raised lg:hidden"
+          className="card mx-auto mt-2 max-h-[calc(100dvh-6rem)] max-w-6xl overflow-y-auto p-2 shadow-raised lg:hidden"
         >
           <nav aria-label="Menuja për celular">
             <ul>

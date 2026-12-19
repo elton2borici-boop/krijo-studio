@@ -9,7 +9,6 @@
 export type Package = {
   id: PackageId;
   name: string;
-  tagline: string;
   /** Euros, VAT included. */
   price: number;
   /** Billed monthly rather than once. */
@@ -41,10 +40,9 @@ export const packages: Package[] = [
   {
     id: "vetem-faqja",
     name: "Vetëm Faqja",
-    tagline: "Fillimi yt",
     price: 299,
-    note: "Një pagesë e vetme. Pa kosto mujore.",
-    description: "Ti sjell domain-in dhe hosting-un. Ne sjellim faqen.",
+    note: "Një pagesë e vetme, pa kosto mujore.",
+    description: "Ti sjell domain-in dhe hosting-un, ne ndërtojmë faqen.",
     features: [
       "Deri në 5 faqe të personalizuara",
       "Dizajn unik, kod nga zero",
@@ -58,10 +56,9 @@ export const packages: Package[] = [
   {
     id: "faqja-plus-domain",
     name: "Faqja + Domain",
-    tagline: "Gati për nisje",
     price: 399,
-    note: "Një pagesë e vetme. Domain & email të përfshira për 1 vit.",
-    description: "Gjithçka për të nisur. Asgjë tjetër për të blerë.",
+    note: "Një pagesë e vetme, me domain dhe email për 1 vit.",
+    description: "Gjithçka që të duhet për të nisur, pa blerë asgjë tjetër veçmas.",
     features: [
       "Gjithçka nga pakoja Vetëm Faqja",
       "Domain falas vitin e parë (.al/.com)",
@@ -76,11 +73,10 @@ export const packages: Package[] = [
   {
     id: "mirembajtje",
     name: "Mirëmbajtje",
-    tagline: "Për faqet ekzistuese",
     price: 29,
     monthly: true,
-    note: "Asnjë kontratë afatgjatë. Anulim kur të duash.",
-    description: "Ti ke tashmë faqen. Ne mbajmë gjithçka në rregull.",
+    note: "Pa kontratë afatgjatë, e anulon kur të duash.",
+    description: "Faqen e ke tashmë, ne e mbajmë në rregull çdo muaj.",
     features: [
       "Përditësime të rregullta",
       "Kopje rezervë ditore",
@@ -94,9 +90,8 @@ export const packages: Package[] = [
   {
     id: "premium",
     name: "Gjithçka",
-    tagline: "Eksperienca e plotë",
     price: 799,
-    note: "+ €39/muaj mirëmbajtje. Pa kufizim faqesh.",
+    note: "Plus €39/muaj për mirëmbajtjen.",
     description:
       "Lansim i plotë: faqe, domain, hosting, email, SEO, mirëmbajtje.",
     features: [

@@ -28,7 +28,7 @@ Run it while you read (`npm run dev`, then http://localhost:3000). Change someth
 <Hero />          ← big navy top area
 <Format />        ← "Cili format i përshtatet…" picker
 <Pricing />       ← the 4 packages
-<Services />      ← 6 service cards
+<Services />      ← the 6 services
 <Process />       ← 4 steps on the photo
 <Faq />
 <Contact />       ← headline + form on the café photo
@@ -50,7 +50,7 @@ You can edit these without understanding React. They are just lists of text:
 |---|---|
 | `packages.ts` | **The 4 packages and prices.** Change a price here and it updates the pricing cards, the form options, notifications and the Google data. |
 | `faqs.ts` | FAQ questions (`q`) and answers (`a`) |
-| `services.ts` | The 6 service cards |
+| `services.ts` | The 6 services |
 | `process.ts` | The 4 process steps |
 | `formats.ts` | The 4 site types in the "format" picker |
 
@@ -64,7 +64,7 @@ There is one file per section from step 1. Read **`Hero.tsx`** first. It is shor
 
 Then read whichever section you want to change. The bigger ones:
 - **`HeroCreature.tsx`** shows the two fish immediately and loads `heroCreatureScene.ts` on idle. `koi/swim.ts` controls their movement and `koi/render.ts` draws the fish and waves.
-- **`PackageSelection.tsx`** shares the visitor's choice between the price cards and the form without making the whole page a client component.
+- **`Pricing.tsx`** uses `data-interest` links to select a package in `ContactForm.tsx` and highlight it when it scrolls into view.
 - **`Format.tsx`** and **`Process.tsx`** are interactive: they start with `"use client"` and use `useState` to remember which option or step is selected.
 - **`ContactForm.tsx`** is the form. It sends the data to `/api/contact` (step 7).
 - **`SiteMocks.tsx`** holds the little fake example websites (restaurant, law office, shop, photographer).
@@ -97,7 +97,7 @@ Follow one message through the code:
 ## 8. Small files you can skip for now
 - `privatesia/page.tsx`: the privacy policy page.
 - `sitemap.ts`, `robots.ts`, `opengraph-image.tsx`, `lib/structured-data.ts`: for Google and for the image shown when the link is shared.
-- `MotionLayer.tsx`: the fade-in-on-scroll effect.
+- `lib/motion.ts`, `ui/IconSwap.tsx`: helpers for the small animations (drag resistance, icons that blur into each other).
 - `next.config.ts`, `tsconfig.json`, `eslint.config.mjs`, `postcss.config.mjs`: project settings.
 - `README.md` (setup) and `CHANGELOG.md` (history of what changed).
 

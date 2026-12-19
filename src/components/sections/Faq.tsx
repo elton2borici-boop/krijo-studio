@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { IconSwap } from "@/components/ui/IconSwap";
 import { faqs } from "@/content/faqs";
 
 function FaqItem({
@@ -20,36 +21,28 @@ function FaqItem({
 
   return (
     <li>
+      {/* The row itself grows to hold its answer (.faq-item). */}
       <details
-        className="group open:bg-canvas-raised/50"
+        className="faq-item"
         onToggle={(event) => setOpen(event.currentTarget.open)}
       >
         <summary
           id={questionId}
           aria-expanded={open}
           aria-controls={panelId}
-          className="grid cursor-pointer list-none grid-cols-[2rem_1fr_2rem] items-start gap-x-3 px-5 py-5 transition-colors hover:bg-canvas-raised/60 sm:px-7 [&::-webkit-details-marker]:hidden"
+          className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-fg [&::-webkit-details-marker]:hidden"
         >
-          <span className="pt-1 text-sm font-semibold tabular-nums text-accent">
-            {String(index + 1).padStart(2, "0")}
-          </span>
-          <span className="font-display text-lg font-semibold leading-snug text-fg transition-colors group-open:text-accent">
+          <span className="font-display text-lg font-semibold leading-snug sm:text-xl">
             {q}
           </span>
-          <svg
-            viewBox="0 0 16 16"
-            aria-hidden
-            className="size-8 rounded-full border border-hairline p-2 text-fg-muted transition-[rotate,color,background-color,border-color] duration-200 motion-reduce:transition-none group-open:rotate-45 group-open:border-accent group-open:bg-accent group-open:text-on-accent"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-          >
-            <path d="M8 3v10M3 8h10" />
-          </svg>
+          <IconSwap
+            icons={["plus", "minus"]}
+            active={open ? "minus" : "plus"}
+            className="size-5 shrink-0"
+          />
         </summary>
         <div id={panelId} role="region" aria-labelledby={questionId}>
-          <p className="px-5 pb-6 pl-[3.75rem] text-base leading-relaxed text-fg-muted sm:pr-16 sm:pl-[4.25rem]">
+          <p className="max-w-2xl pb-8 text-base leading-relaxed text-fg-muted">
             {a}
           </p>
         </div>
@@ -61,15 +54,18 @@ function FaqItem({
 export function Faq() {
   return (
     <Section id="faq" tone="raised" labelledBy="faq-titulli">
-      <div className="grid gap-12 lg:grid-cols-12 lg:gap-8">
+      <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
         <SectionHeading
           id="faq-titulli"
           className="lg:col-span-4"
-          title="Pyetjet që na bëjnë më shpesh."
-          lede="Nuk e gjete përgjigjen këtu? Na shkruaj me email — zakonisht përgjigjemi brenda 24 orësh gjatë ditëve të punës."
+          title="Pyetjet që na bëjnë më shpesh"
+          lede="Nuk e gjete përgjigjen këtu? Na shkruaj me email, zakonisht përgjigjemi brenda 24 orësh gjatë ditëve të punës."
         />
 
-        <ul role="list" className="card divide-y divide-hairline overflow-hidden lg:col-span-8">
+        <ul
+          role="list"
+          className="faq-list divide-y divide-hairline border-y border-hairline lg:col-span-7 lg:col-start-6"
+        >
           {faqs.map((f, i) => (
             <FaqItem key={f.q} q={f.q} a={f.a} index={i} />
           ))}

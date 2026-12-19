@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-18 — Fewer template habits, better feedback
+
+**Removed**: uppercase labels above headings, the one coloured headline word, numbers on formats, steps and questions, the accent bars on the picker and the form, the "Rekomanduar" pill, service icons, cards around services, plans, questions and steps, cream backgrounds in the example sites and the share image (and its two glows), sections fading in on scroll. Copy loses "reale", "e qetë" and the clipped two-to-four-word sentences.
+
+**Added**
+
+- **Contact form**: the button shows sending, then a tick, pauses, and grows to fill the card as the confirmation. Picking a plan selects it in the form (`data-interest`). The email address has a copy button.
+- **Format**: the new example wipes in over the old one, faster each time and instant from the fourth switch. An example grows from its thumbnail to full size and shrinks back.
+- **Process**: a handle to drag along the four steps, with resistance past either end. Arrow keys still work and now stop at the ends instead of wrapping.
+- **Pricing**: one table with only the recommended plan filled; pointing at a plan dims the rest. Buttons sit under the price.
+- **Navigation**: three links instead of four ("Kontakt" duplicated the button). On phones the button is always in the bar, and the bar itself grows to hold the menu. Controls are at least 44px tall.
+- **Reduced motion**: effects that happen in place (wipes, icon blurs, dimming, the confirmation ring) stay; anything that travels, scales or springs does not.
+
 ## 2026-10-26 — Hero wall back, reviews out
 
 - **Hero**: the slowly drifting wall of page wireframes is back, now behind the navy hero. It still pauses while the hero is off-screen and slows to a third of its speed (instead of stopping) under `prefers-reduced-motion`.

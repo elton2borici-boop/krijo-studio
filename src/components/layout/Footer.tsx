@@ -68,14 +68,12 @@ export function Footer() {
         <div className="mt-12 grid gap-10 sm:grid-cols-3 lg:grid-cols-12 lg:gap-12">
           <div className="min-w-0 sm:col-span-3 lg:col-span-4">
             <p className="max-w-sm text-lg leading-snug text-fg">
-              Studio e vogël dixhitale.
-              <br />
-              {site.city}, {site.country} &mdash;{" "}
-              <span className="italic">që nga {site.foundingYear}.</span>
+              Studio e vogël dixhitale në {site.city}, {site.country}, që nga{" "}
+              {site.foundingYear}.
             </p>
 
             {socials.length > 0 && (
-              <div className="mt-6 flex items-center gap-4">
+              <div className="mt-4 -ml-3 flex items-center">
                 {socials.map(({ Icon, href, label }) => (
                   <a
                     key={label}
@@ -83,7 +81,7 @@ export function Footer() {
                     aria-label={label}
                     rel="noopener noreferrer"
                     target="_blank"
-                    className="text-fg-muted transition-colors hover:text-accent"
+                    className="grid size-11 place-items-center text-fg-muted transition-colors hover:text-accent"
                   >
                     <Icon className="size-5" />
                   </a>
@@ -98,15 +96,15 @@ export function Footer() {
               aria-label={col.title}
               className={`min-w-0 ${col.span}`}
             >
-              <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.12em] text-accent">
+              <h2 className="mb-2 text-sm font-medium text-fg-muted">
                 {col.title}
               </h2>
-              <ul className="flex flex-col gap-2.5">
+              <ul className="flex flex-col">
                 {col.links.map((l) => (
                   <li key={l.label} className="min-w-0">
                     <a
                       href={l.href}
-                      className="link-underline inline-block max-w-full break-words text-sm text-fg hover:text-accent"
+                      className="link-underline inline-block max-w-full break-words py-2.5 text-sm text-fg hover:text-accent"
                     >
                       {l.label}
                     </a>

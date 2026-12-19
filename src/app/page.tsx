@@ -3,12 +3,10 @@ import { Hero } from "@/components/sections/Hero";
 import { Services } from "@/components/sections/Services";
 import { Format } from "@/components/sections/Format";
 import { Pricing } from "@/components/sections/Pricing";
-import { PackageSelection } from "@/components/sections/PackageSelection";
 import { Process } from "@/components/sections/Process";
 import { Faq } from "@/components/sections/Faq";
 import { Contact } from "@/components/sections/Contact";
 import { Footer } from "@/components/layout/Footer";
-import { MotionLayer } from "@/components/layout/MotionLayer";
 
 export default function Home() {
   return (
@@ -24,16 +22,13 @@ export default function Home() {
       <main id="permbajtja" className="relative flex-1">
         <Hero />
         <Format />
-        <PackageSelection>
-          <Pricing />
-          <Services />
-          <Process />
-          <Faq />
-          <Contact />
-        </PackageSelection>
+        <Pricing />
+        <Services />
+        <Process />
+        <Faq />
+        <Contact />
       </main>
       <Footer />
-      <MotionLayer />
     </>
   );
 }

@@ -12,6 +12,7 @@ import {
   StudioPreview,
 } from "./SiteMocks";
 import { cn } from "@/lib/utils";
+import { durationForUse } from "@/lib/motion";
 import { formats, type MockId } from "@/content/formats";
 import { ButtonLink } from "@/components/ui/Button";
 
@@ -23,95 +24,86 @@ const mocks: Record<MockId, React.ComponentType> = {
 };
 
 export function Format() {
-  const [selected, setSelected] = useState(0);
+  // `previous` stays under the incoming page while it wipes in; `uses` makes
+  // that wipe shorter every time, until switching is instant.
+  const [{ selected, previous, uses }, setPick] = useState({
+    selected: 0,
+    previous: 0,
+    uses: 0,
+  });
   const current = formats[selected];
   const Mock = mocks[current.example.mock];
+  const PreviousMock = mocks[formats[previous].example.mock];
+  const wipeMs = uses === 0 ? 0 : durationForUse(uses);
+
+  function pick(i: number) {
+    if (i === selected) return;
+    setPick({ selected: i, previous: selected, uses: uses + 1 });
+  }
 
   return (
     <Section id="punet" tone="raised" labelledBy="punet-titulli">
       <SectionHeading
         id="punet-titulli"
         title="Cili format i përshtatet markës sate?"
-        lede="Zgjidh një strukturë më poshtë për të parë një shembull të plotë të saj. Pamjet janë ilustruese — portofolin me faqe reale klientësh e ndajmë me kërkesë."
+        lede="Zgjidh një strukturë për të parë një shembull të plotë. Pamjet janë ilustruese, ndërsa portofolin me faqe klientësh e ndajmë me kërkesë."
       />
 
-      <div className="mt-12 grid gap-10 lg:grid-cols-12 lg:gap-12">
-        {/* Picker — left column on desktop, full width on mobile */}
-        <ol
+      <div className="mt-12 grid gap-8 lg:grid-cols-12 lg:gap-12">
+        {/* Picker — left column on desktop, full width on mobile. One
+            highlight slides between the rows; the rest stay dimmed. */}
+        <ul
+          role="list"
           aria-label="Formatet e mundshme"
-          className="flex flex-col gap-2 lg:sticky lg:top-28 lg:col-span-5 lg:self-start"
+          className="relative grid auto-rows-fr lg:sticky lg:top-28 lg:col-span-5 lg:self-start"
         >
+          <li
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 top-0 rounded-control bg-stage transition-transform ease-out-soft"
+            style={{
+              height: `${100 / formats.length}%`,
+              transform: `translateY(${selected * 100}%)`,
+              transitionDuration: `${wipeMs}ms`,
+            }}
+          />
           {formats.map((f, i) => {
             const isActive = i === selected;
             return (
-              <li key={f.n}>
+              <li key={f.title} className="relative grid">
                 <button
                   type="button"
                   aria-pressed={isActive}
                   aria-controls="punet-preview"
-                  onClick={() => setSelected(i)}
+                  onClick={() => pick(i)}
                   className={cn(
-                    "group relative flex min-h-16 w-full items-center gap-4 overflow-hidden rounded-card border px-5 py-4 text-left transition-[background-color,border-color,box-shadow] duration-200",
-                    // Accent bar on the leading edge marks the current pick.
-                    "before:absolute before:inset-y-3 before:left-0 before:w-1 before:rounded-r-full before:bg-accent before:transition-transform before:duration-300 before:ease-out-soft",
-                    isActive
-                      ? "border-hairline bg-surface shadow-raised before:scale-y-100"
-                      : "border-transparent before:scale-y-0 hover:border-hairline hover:bg-surface/70"
+                    "flex min-h-16 w-full items-center justify-between gap-4 rounded-control px-5 text-left transition-colors duration-150 lg:min-h-20",
+                    isActive ? "text-fg" : "text-fg-muted hover:text-fg"
                   )}
                 >
-                  <span
-                    className={cn(
-                      "font-display text-2xl font-bold tabular-nums leading-none",
-                      isActive ? "text-accent" : "text-fg-faint"
-                    )}
-                  >
-                    {f.n}
+                  <span className="font-display text-xl font-bold leading-tight tracking-tight lg:text-2xl">
+                    {f.title}
                   </span>
-                  <span className="flex flex-1 flex-col gap-0.5">
-                    <span className="text-xs font-medium text-fg-muted">
-                      {f.tag}
-                    </span>
-                    <span className="font-display text-lg font-bold leading-tight text-fg">
-                      {f.title}
-                    </span>
-                  </span>
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "transition-[transform,color] duration-200",
-                      isActive
-                        ? "text-accent"
-                        : "-translate-x-1 text-fg-faint group-hover:translate-x-0 group-hover:text-fg-muted"
-                    )}
-                  >
-                    →
-                  </span>
+                  <span className="shrink-0 text-sm">{f.tag}</span>
                 </button>
               </li>
             );
           })}
-        </ol>
+        </ul>
 
         {/* Preview panel — right column on desktop, below picker on mobile */}
         <div
           id="punet-preview"
           aria-live="polite"
-          className="relative isolate flex flex-col gap-6 overflow-hidden rounded-card border border-hairline bg-stage p-6 sm:p-8 lg:col-span-7"
+          className="flex flex-col gap-6 rounded-card bg-stage p-5 sm:p-8 lg:col-span-7"
         >
-          {/* The stage: a tinted panel, so the example reads as a showcase
-              rather than another card on the page. */}
-          <p className="text-base leading-relaxed text-fg">
-            {current.text}
-          </p>
+          <p className="text-base leading-relaxed text-fg">{current.text}</p>
 
-          {/* key: forces a fresh WorkCard per format so its <dialog> never
-              holds the previous example's markup. */}
           <WorkCard
-            key={current.example.domain}
             domain={current.example.domain}
-            tag={current.tag}
             title={current.example.label}
             caption={current.example.caption}
+            underlay={uses > 0 && <PreviousMock />}
+            wipeMs={wipeMs}
             large
           >
             <Mock />
@@ -127,17 +119,9 @@ export function Format() {
               ))}
             </ul>
 
-            <div className="flex flex-col items-start gap-5">
-              <p className="text-sm leading-relaxed text-fg">
-                <span className="mb-1 block text-xs font-semibold uppercase tracking-[0.12em] text-fg-muted">
-                  Më i përshtatshëm
-                </span>
-                {current.best}
-              </p>
-              <ButtonLink href="#kontakt">
-                Ky format më përshtatet
-                <span aria-hidden>→</span>
-              </ButtonLink>
+            <div className="flex flex-col items-start justify-between gap-5">
+              <p className="text-sm leading-relaxed text-fg">{current.best}</p>
+              <ButtonLink href="#kontakt">Ky format më përshtatet</ButtonLink>
             </div>
           </div>
         </div>

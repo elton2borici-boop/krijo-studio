@@ -1,13 +1,8 @@
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { ServiceIconGlyph } from "@/components/ui/ServiceIcons";
-import { cn } from "@/lib/utils";
 import { services } from "@/content/services";
 
-/* Bento rhythm on desktop: wide/narrow, narrow/wide, wide/narrow — so the
-   six cards read as a composed grid rather than two identical rows. */
-const wide = new Set([0, 3, 4]);
-
+/** Plain type on the page: six short entries don't need six boxes. */
 export function Services() {
   return (
     <Section id="sherbimet" tone="raised" labelledBy="sherbimet-titulli">
@@ -19,29 +14,14 @@ export function Services() {
 
       <ul
         role="list"
-        className="stagger mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        className="mt-14 grid gap-x-16 gap-y-12 sm:mt-16 sm:grid-cols-2 lg:gap-x-24 lg:gap-y-16"
       >
-        {services.map((s, i) => (
-          <li
-            key={s.title}
-            style={{ "--i": i } as React.CSSProperties}
-            className={cn(
-              "card card-hover relative flex flex-col p-6 sm:p-8",
-              wide.has(i) && "lg:col-span-2"
-            )}
-          >
-            <span className="text-accent">
-              <ServiceIconGlyph name={s.icon} />
-            </span>
-            <h3 className="mt-4 font-display text-xl font-semibold leading-tight text-fg">
+        {services.map((s) => (
+          <li key={s.title}>
+            <h3 className="font-display text-2xl font-bold leading-tight tracking-tight text-fg">
               {s.title}
             </h3>
-            <p
-              className={cn(
-                "mt-2.5 text-sm leading-relaxed text-fg-muted",
-                wide.has(i) && "lg:max-w-lg lg:text-base"
-              )}
-            >
+            <p className="mt-3 max-w-md text-base leading-relaxed text-fg-muted">
               {s.text}
             </p>
           </li>

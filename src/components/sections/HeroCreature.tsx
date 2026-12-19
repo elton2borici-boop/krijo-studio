@@ -66,7 +66,7 @@ export function HeroCreature() {
             scene.current?.pause(!paused);
             setPaused(!paused);
           }}
-          className="absolute right-5 bottom-10 grid size-10 cursor-pointer place-items-center rounded-full border border-white/20 bg-canvas/40 text-fg-muted transition-colors hover:border-accent hover:text-fg sm:right-10"
+          className="press absolute right-5 bottom-10 grid size-11 cursor-pointer place-items-center rounded-full border border-white/20 bg-canvas/40 text-fg-muted hover:border-accent hover:text-fg sm:right-10"
         >
           <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
             <path d={paused ? "M4 2v12l10-6z" : "M4 2h2.5v12H4zm5.5 0H12v12H9.5z"} />

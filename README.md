@@ -67,7 +67,7 @@ src/
 │  ├─ page.tsx                 # Homepage section composition
 │  └─ globals.css              # Design tokens and shared CSS
 ├─ components/
-│  ├─ layout/                  # Navbar, Footer, Logo, MotionLayer
+│  ├─ layout/                  # Navbar, Footer, Logo
 │  ├─ sections/                # Hero, HeroCreature, koi/, Format, WorkCard, SiteMocks,
 │  │                           # Pricing, Services, Process, Faq, Contact, ContactForm
 │  └─ ui/                      # Button, Section, SectionHeading, EdgeFade, Container,

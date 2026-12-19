@@ -7,7 +7,6 @@ import { Process } from "@/components/sections/Process";
 import { Faq } from "@/components/sections/Faq";
 import { Contact } from "@/components/sections/Contact";
 import { Footer } from "@/components/layout/Footer";
-import { MotionLayer } from "@/components/layout/MotionLayer";
 
 export default function Home() {
   return (
@@ -30,7 +29,6 @@ export default function Home() {
         <Contact />
       </main>
       <Footer />
-      <MotionLayer />
     </>
   );
 }

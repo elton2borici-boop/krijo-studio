@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Logo } from "./Logo";
 import { ButtonLink } from "@/components/ui/Button";
 import { IconSwap } from "@/components/ui/IconSwap";
@@ -20,6 +20,8 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
   const [opens, setOpens] = useState(0);
   const [active, setActive] = useState("");
+  const header = useRef<HTMLElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
 
   // Scroll-spy and the frosted bar both come from IntersectionObserver, so
   // nothing reads layout on every scroll event.
@@ -70,16 +72,32 @@ export function Navbar() {
     };
   }, []);
 
-  // Escape closes the mobile menu.
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      trigger.current?.focus();
+    };
+    const onOutside = (e: Event) => {
+      if (e.target instanceof Node && !header.current?.contains(e.target)) setOpen(false);
+    };
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const close = () => setOpen(false);
+    desktop.addEventListener("change", close);
+    document.addEventListener("pointerdown", onOutside);
+    document.addEventListener("focusin", onOutside);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      desktop.removeEventListener("change", close);
+      document.removeEventListener("pointerdown", onOutside);
+      document.removeEventListener("focusin", onOutside);
+      window.removeEventListener("keydown", onKey);
+    };
   }, [open]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6">
+    <header ref={header} className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6">
       {/* The bar itself grows to hold the phone menu; nothing drops out of it. */}
       <div
         className={cn(
@@ -125,6 +143,7 @@ export function Navbar() {
               </span>
             </ButtonLink>
             <button
+              ref={trigger}
               type="button"
               aria-expanded={open}
               aria-controls="menu-celular"
@@ -153,7 +172,7 @@ export function Navbar() {
           )}
           style={{ transitionDuration: `${durationForUse(opens)}ms` }}
         >
-          <nav aria-label="Menuja për celular" className="overflow-hidden">
+          <nav aria-label="Menuja për celular" className="max-h-[calc(100dvh-5rem)] overflow-y-auto">
             <ul className="px-2 pb-2">
               {links.map((l) => (
                 <li key={l.href}>

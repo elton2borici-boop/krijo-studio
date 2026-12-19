@@ -68,8 +68,9 @@ export function Pricing() {
               <ButtonLink
                 href="#kontakt"
                 data-interest={p.id}
+                aria-label={`${p.cta}: ${p.name}`}
                 variant={p.starred ? "primary" : "secondary"}
-                className="w-full"
+                className="w-full px-3"
               >
                 {p.cta}
               </ButtonLink>

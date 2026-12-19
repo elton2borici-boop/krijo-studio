@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import Link from "next/link";
 import { packages, formatPrice, OTHER_OPTION } from "@/content/packages";
@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 const interestOptions = [
   ...packages.map((p) => ({
-    id: p.id as string,
+    id: p.id,
     label: `${p.name} · ${formatPrice(p)}`,
     starred: p.starred,
   })),
@@ -41,18 +41,28 @@ export function ContactForm() {
   const submitRef = useRef<HTMLButtonElement>(null);
   const doneRef = useRef<HTMLDivElement>(null);
 
+  // A plan link starts a fresh enquiry after success but preserves a draft.
+  const prepareEnquiry = useEffectEvent(() => {
+    if (status === "confirmed" || status === "done") {
+      formRef.current?.reset();
+      setStatus("idle");
+    }
+  });
+
   // Links elsewhere on the page that carry `data-interest` (the plan buttons)
   // pick the matching option here, so it isn't chosen twice. The option pulses
   // once it has scrolled into view.
   useEffect(() => {
     let arrival: IntersectionObserver | undefined;
     function onClick(e: MouseEvent) {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const link = (e.target as Element).closest<HTMLElement>("[data-interest]");
       const option = link && formRef.current?.querySelector<HTMLInputElement>(
         `input[name="package"][value="${link.dataset.interest}"]`
       );
       const label = option?.closest("label");
       if (!option || !label) return;
+      prepareEnquiry();
       option.checked = true;
       arrival?.disconnect();
       arrival = new IntersectionObserver(
@@ -76,6 +86,12 @@ export function ContactForm() {
       arrival?.disconnect();
     };
   }, []);
+
+  useEffect(() => {
+    if (status !== "confirmed") return;
+    const timer = setTimeout(() => setStatus("done"), CONFIRM_MS);
+    return () => clearTimeout(timer);
+  }, [status]);
 
   // The confirmation opens from the button's own box. Focus moves to it so
   // keyboard and screen-reader users land there too.
@@ -131,7 +147,6 @@ export function ContactForm() {
       email: String(payload.email).trim(),
     });
     setStatus("confirmed");
-    setTimeout(() => setStatus("done"), CONFIRM_MS);
   }
 
   function startOver() {
@@ -162,11 +177,11 @@ export function ContactForm() {
         />
 
         <div className="flex flex-col gap-5">
-          <Field label="Emri" name="name" autoComplete="name" placeholder="Arben Hoxha" required />
-          <Field label="Email" name="email" type="email" autoComplete="email" placeholder="emri@biznesi.al" required />
+          <Field label="Emri" name="name" minLength={2} maxLength={120} autoComplete="name" placeholder="Arben Hoxha" required />
+          <Field label="Email" name="email" type="email" maxLength={254} autoComplete="email" placeholder="emri@biznesi.al" required />
           <div className="grid gap-5 sm:grid-cols-2">
-            <Field label="Telefon" name="phone" type="tel" autoComplete="tel" placeholder="+355 69 ..." />
-            <Field label="Biznesi" name="business" autoComplete="organization" placeholder="Aroma Café" />
+            <Field label="Telefon" name="phone" type="tel" maxLength={40} autoComplete="tel" placeholder="+355 69 ..." />
+            <Field label="Biznesi" name="business" maxLength={120} autoComplete="organization" placeholder="Aroma Café" />
           </div>
 
           <fieldset>
@@ -203,6 +218,8 @@ export function ContactForm() {
           <Field
             label="Trego pak për projektin"
             name="message"
+            minLength={10}
+            maxLength={4000}
             textarea
             placeholder="Kam një restorant në Tiranë dhe dua një faqe me menu, rezervime online..."
             required
@@ -310,6 +327,8 @@ function Field({
   required,
   textarea,
   autoComplete,
+  minLength,
+  maxLength,
 }: {
   label: string;
   name: string;
@@ -318,6 +337,8 @@ function Field({
   required?: boolean;
   textarea?: boolean;
   autoComplete?: string;
+  minLength?: number;
+  maxLength: number;
 }) {
   const id = `kontakt-${name}`;
   // A bounded box (line-strong clears the 3:1 non-text contrast floor) reads
@@ -339,6 +360,8 @@ function Field({
           id={id}
           name={name}
           rows={4}
+          minLength={minLength}
+          maxLength={maxLength}
           required={required}
           placeholder={placeholder}
           className={`${inputClasses} resize-y leading-relaxed`}
@@ -348,6 +371,8 @@ function Field({
           id={id}
           name={name}
           type={type}
+          minLength={minLength}
+          maxLength={maxLength}
           required={required}
           placeholder={placeholder}
           autoComplete={autoComplete}

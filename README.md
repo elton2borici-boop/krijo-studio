@@ -8,16 +8,17 @@ New to the code? Start with **[CODE_TOUR.md](CODE_TOUR.md)**: a guided walkthrou
 
 Krijo Studio is the public site of a small digital studio in Tirana. It presents the studio's services, pricing packages, selected work, and process in Albanian, and collects project inquiries through a contact form. Submissions are validated, rate-limited, and stored in a local SQLite database, then reviewed through a Basic-Auth-protected admin dashboard.
 
-The site is intentionally lightweight: no CMS, no animation frameworks, no external services. Everything runs from a single Node.js process and a single database file, which makes it cheap to host and trivial to back up.
+The site runs from a single Node.js process and a single database file. No CMS or hosted database is required. Email and Telegram lead notifications are optional.
 
 ## Features
 
 - Single-page layout: Hero, Format picker (with enlargeable example sites), Pricing, Services, Process, FAQ, Contact
-- Contact form with Zod validation, spam honeypot, and per-IP rate limiting (5 submissions / 10 minutes)
+- Interactive koi pond with a static fallback, click-to-feed, reduced-speed swimming and a pause control
+- Pricing choices carried into the contact form, with Zod validation, a spam honeypot and limits per 10 minutes (3 per browser, 30 per IP)
 - Submissions persisted to SQLite via `better-sqlite3` (synchronous, zero-config)
 - Admin dashboard at `/admin` and JSON listing at `/api/contacts`, both behind Basic Auth in production
-- Token-based design system with light and dark themes (follows the OS, with a manual toggle remembered per browser)
-- Accessibility: skip link, visible focus states, reduced-motion support, labelled landmarks, native `<details>` FAQ; audited with axe-core (WCAG 2.1 AA) in both themes
+- Dark design system with a separate navy palette for feature sections
+- Accessibility: skip link, visible focus states, reduced-motion support, labelled landmarks, native `<details>` FAQ
 - Albanian (`sq`) locale throughout, including metadata and Open Graph tags
 
 ## Tech stack
@@ -36,12 +37,11 @@ The site is intentionally lightweight: no CMS, no animation frameworks, no exter
 ```
 Browser
   │
-  ├─ GET /              → Server-rendered single page (Server Components; only
-  │                       Navbar, ThemeToggle, Format, WorkCard, Process,
-  │                       ContactForm and MotionLayer hydrate)
+  ├─ GET /              → Server-rendered single page with client components
+  │                       for the interactive sections
   │
   ├─ POST /api/contact  → Route handler: Zod validation → honeypot check
-  │                       → per-IP rate limit → INSERT into SQLite
+  │                       → browser and IP limits → INSERT into SQLite
   │
   ├─ GET /admin         ┐ Basic Auth gate (src/proxy.ts, production only)
   └─ GET /api/contacts  ┘ → read from SQLite
@@ -63,12 +63,12 @@ src/
 │  ├─ api/contacts/route.ts    # GET  — list submissions (Basic Auth in prod)
 │  ├─ admin/page.tsx           # Server-rendered submissions dashboard
 │  ├─ privatesia/page.tsx      # Privacy policy
-│  ├─ layout.tsx               # Fonts, metadata, pre-paint theme script, skip link
+│  ├─ layout.tsx               # Fonts, metadata, structured data, skip link
 │  ├─ page.tsx                 # Homepage section composition
-│  └─ globals.css              # Design tokens (light + dark) and shared CSS
+│  └─ globals.css              # Design tokens and shared CSS
 ├─ components/
-│  ├─ layout/                  # Navbar, ThemeToggle, Footer, Logo, MotionLayer
-│  ├─ sections/                # Hero, HeroWall, Format, WorkCard, SiteMocks,
+│  ├─ layout/                  # Navbar, Footer, Logo
+│  ├─ sections/                # Hero, HeroCreature, koi/, Format, WorkCard, SiteMocks,
 │  │                           # Pricing, Services, Process, Faq, Contact, ContactForm
 │  └─ ui/                      # Button, Section, SectionHeading, EdgeFade, Container,
 │                              # CheckIcon, SocialIcons
@@ -81,12 +81,12 @@ src/
 │  └─ utils.ts                 # cn() class-merge helper
 └─ proxy.ts                    # Basic Auth gate for the admin area
 data/                          # SQLite files (gitignored, auto-created)
-public/images/                 # Local photography assets
+public/images/                 # Local photography, pond and koi textures
 ```
 
 ## Getting started
 
-Prerequisites: Node.js 20+ and npm.
+Prerequisites: Node.js 22.6+ and npm (the tests use Node's TypeScript support).
 
 ```bash
 git clone <repository-url>
@@ -137,7 +137,7 @@ curl -X POST http://localhost:3000/api/contact \
 | Field      | Type   | Rules                                                                          |
 | ---------- | ------ | ------------------------------------------------------------------------------ |
 | `name`     | string | Required, 2–120 characters                                                     |
-| `email`    | string | Required, valid email (normalized to lowercase)                                |
+| `email`    | string | Required, valid email, ≤ 254 characters (normalized to lowercase)              |
 | `phone`    | string | Optional, ≤ 40 characters                                                      |
 | `business` | string | Optional, ≤ 120 characters                                                     |
 | `package`  | enum   | Optional: `vetem-faqja` · `faqja-plus-domain` · `mirembajtje` · `premium` · `tjeter` |
@@ -180,6 +180,7 @@ There is a single auth mechanism: **HTTP Basic Auth, enforced by [src/proxy.ts](
 
 - `npm run dev` — dev server with HMR (Turbopack)
 - `npm run lint` — ESLint (`eslint-config-next` core-web-vitals + TypeScript)
+- `npm test` — run the koi motion, visibility and feeding tests
 - `npm run build` / `npm start` — production build and serve
 
 Where to edit common things:
@@ -187,16 +188,16 @@ Where to edit common things:
 - **Copy** (all Albanian): `src/content/` — one typed module per section
 - **Packages and prices**: [src/content/packages.ts](src/content/packages.ts) is the single source of truth. The pricing cards, contact-form options, API validation, lead notifications and JSON-LD all read from it
 - **Business details** (email, phone, address, socials): [src/lib/site.ts](src/lib/site.ts)
-- **Design tokens** (colours for both themes, fonts, radius, shadows): the top of [globals.css](src/app/globals.css)
+- **Design tokens** (colours, fonts, radius, shadows): the top of [globals.css](src/app/globals.css)
+- **Koi**: [swim.ts](src/components/sections/koi/swim.ts) simulates the spine in CSS pixels. [render.ts](src/components/sections/koi/render.ts) bends a textured mesh along it. The two transparent WebPs face left, with the spine along the horizontal centre. Keep that orientation when replacing them: they also provide the initial and no-WebGL poses.
 
 ### Design system
 
-- **Colour**: semantic tokens only (`canvas`, `surface`, `fg`, `fg-muted`, `hairline`, `accent`, `accent-fill`, `danger`, …). Each has a light and a dark value in `globals.css`; never use raw hex in components. The illustrative mini-sites in `SiteMocks.tsx` are the one deliberate exception, since they depict light-themed client sites.
+- **Colour**: use semantic tokens (`canvas`, `surface`, `fg`, `fg-muted`, `hairline`, `accent`, `accent-fill`, `danger`, …). The pond artwork and illustrative mini-sites have their own palettes.
 - **Type**: Sora (`font-display`) for headings, DM Sans for everything else; Tailwind's default size scale (`text-xs` … `text-7xl`).
 - **Shape and depth**: `rounded-control` (buttons, inputs), `rounded-card` (cards, panels), `shadow-card` / `shadow-raised` / `shadow-overlay`.
 - **Building blocks**: wrap a homepage section in `<Section>`, head it with `<SectionHeading>`, and use `<Button>` / `<ButtonLink>` for actions and the `card` class for panels.
-- **Dark mode**: an inline script in `layout.tsx` sets `data-theme` on `<html>` before paint (stored choice, else OS). Tailwind's `dark:` variant follows that attribute.
-- **Motion**: subtle only. Scroll reveal, hover colour changes, the active-link underline, and the slowly drifting hero wall (which slows further, rather than stopping, under `prefers-reduced-motion`; see the note in `globals.css` to stop it entirely).
+- **Motion**: the koi swim slowly without following pointer movement under `prefers-reduced-motion`. The scene stops offscreen, in a hidden tab or when paused. Three.js loads on idle, independently of the hero copy and fallback images.
 
 Conventions: Server Components by default; `"use client"` only where state or browser APIs are needed. Class names are merged with the `cn()` helper.
 
@@ -206,7 +207,7 @@ Implemented:
 
 - Zod validation on all contact input; field sizes capped; unknown packages rejected
 - Honeypot field that silently swallows bot submissions (indistinguishable response)
-- Per-IP rate limiting: max 5 submissions per 10 minutes, derived from stored rows
+- Browser and IP rate limits derived from stored rows, with a 30-day `krijo_ct` browser cookie
 - Basic Auth (constant-time credential comparison) for the admin area in production, failing closed when unconfigured
 - Generic error responses — no stack traces or internal paths leak to clients
 - Database files and env files are gitignored

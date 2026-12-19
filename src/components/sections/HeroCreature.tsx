@@ -1,31 +1,36 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+import type { mountCreatures } from "./heroCreatureScene";
 
 /**
- * Two 3D koi swimming behind the hero copy. They wander on their own, often
- * side by side, follow the cursor while it moves, dart to food dropped with a
- * click, and dive deeper while they pass under the headline so it stays
- * readable.
- *
- * three.js and the scene are one chunk, imported once the page is idle, so
- * they never compete with first paint. Browsers without WebGL 2 never
- * download it. The koi swim for everyone, reduced motion included — a
- * deliberate choice: they are the hero's centrepiece.
+ * Reuse the decoded images as textures once the browser is idle. The
+ * artwork is visible even without JS, GPU support or the animation chunk.
  */
 export function HeroCreature() {
   const hostRef = useRef<HTMLDivElement>(null);
+  const scene = useRef<ReturnType<typeof mountCreatures>>(undefined);
+  const [paused, setPaused] = useState(false);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const host = hostRef.current;
     if (!host || !("WebGL2RenderingContext" in window)) return;
 
-    let teardown: (() => void) | undefined;
     let cancelled = false;
-    const load = () => {
-      import("./heroCreatureScene").then(({ mountCreatures }) => {
-        if (!cancelled) teardown = mountCreatures(host);
-      });
+    const load = async () => {
+      const images = Array.from(host.querySelectorAll("img"));
+      try {
+        const [{ mountCreatures }] = await Promise.all([
+          import("./heroCreatureScene"),
+          ...images.map((image) => image.decode()),
+        ]);
+        if (cancelled) return;
+        scene.current = mountCreatures(host, images, setReady);
+      } catch {
+        // Failed image/chunk requests should never take down the homepage.
+      }
     };
 
     let cancelLoad: () => void;
@@ -40,9 +45,33 @@ export function HeroCreature() {
     return () => {
       cancelled = true;
       cancelLoad();
-      teardown?.();
+      scene.current?.dispose();
     };
   }, []);
 
-  return <div ref={hostRef} aria-hidden className="absolute inset-0" />;
+  return (
+    <>
+      <div ref={hostRef} data-ready={ready || undefined} aria-hidden className="pond pointer-events-none absolute inset-0 -z-10">
+        {["kohaku", "asagi"].map((name) => (
+          <Image key={name} className={name} src={`/images/${name}.webp`} width={1024} height={420}
+            alt="" loading="eager" unoptimized />
+        ))}
+      </div>
+      {ready && (
+        <button
+          type="button"
+          aria-label={paused ? "Luaj animacionin" : "Ndalo animacionin"}
+          onClick={() => {
+            scene.current?.pause(!paused);
+            setPaused(!paused);
+          }}
+          className="press absolute right-5 bottom-10 grid size-11 cursor-pointer place-items-center rounded-full border border-white/20 bg-canvas/40 text-fg-muted hover:border-accent hover:text-fg sm:right-10"
+        >
+          <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+            <path d={paused ? "M4 2v12l10-6z" : "M4 2h2.5v12H4zm5.5 0H12v12H9.5z"} />
+          </svg>
+        </button>
+      )}
+    </>
+  );
 }

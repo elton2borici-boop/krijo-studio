@@ -1,36 +1,37 @@
 import { Container } from "@/components/ui/Container";
 import { ButtonLink } from "@/components/ui/Button";
 import { EdgeFade } from "@/components/ui/EdgeFade";
-import { HeroWall } from "./HeroWall";
 import { HeroCreature } from "./HeroCreature";
 
-/** Navy hero: a centered headline over the drifting wall, with koi swimming
-    between the two. */
 export function Hero() {
   return (
-    <section className="tone-ink relative isolate overflow-x-clip pt-32 pb-52 sm:pt-40 sm:pb-64 lg:pb-68">
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <HeroWall />
-        <HeroCreature />
-      </div>
+    <section className="tone-ink relative isolate grid overflow-x-clip min-h-[clamp(44rem,94svh,62rem)] items-center pt-52 pb-44 lg:pt-44 lg:pb-40">
+      <HeroCreature />
       <EdgeFade side="bottom" />
 
       <Container>
-        <div className="hero-copy mx-auto flex max-w-4xl flex-col items-center text-center">
-          <h1 className="wipe-in font-display text-5xl font-extrabold leading-[1.02] tracking-tight text-fg sm:text-6xl lg:text-8xl">
-            Krijojmë faqe që punojnë.
+        <div className="hero-copy mx-auto flex w-fit flex-col items-center text-center">
+          <h1 className="wipe-in font-display text-[clamp(2.5rem,11.8vw,4.25rem)] font-extrabold leading-[1.04] tracking-[-0.045em] text-fg min-[900px]:text-[min(7vw,6.5rem)]">
+            Krijojmë faqe<br />
+            që punojnë.
           </h1>
 
-          <p className="mx-auto mt-7 max-w-xl text-pretty text-lg leading-relaxed sm:text-xl">
+          <p className="mt-7 max-w-md text-lg leading-relaxed text-balance sm:text-xl">
             Zhvillim, hosting dhe mirëmbajtje — gjithçka në një vend.
           </p>
 
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-            <ButtonLink href="#kontakt">
-              Nis një projekt <span aria-hidden>→</span>
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+            <ButtonLink href="#kontakt" className="gap-2 px-2.5 min-[375px]:gap-3 min-[375px]:px-4 sm:px-6">
+              Nis një projekt
+              <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <path d="M2 8h12m-5-5 5 5-5 5" />
+              </svg>
             </ButtonLink>
-            <ButtonLink href="#cmimet" variant="secondary">
-              Shiko çmimet <span aria-hidden>↓</span>
+            <ButtonLink href="#cmimet" variant="secondary" className="gap-2 bg-transparent px-2.5 min-[375px]:gap-3 min-[375px]:px-4 sm:px-6">
+              Shiko çmimet
+              <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <path d="M8 2v12m-5-5 5 5 5-5" />
+              </svg>
             </ButtonLink>
           </div>
         </div>

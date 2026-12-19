@@ -27,8 +27,7 @@ export function HeroCreature() {
           ...images.map((image) => image.decode()),
         ]);
         if (cancelled) return;
-        scene.current = mountCreatures(host, images);
-        setReady(!!scene.current);
+        scene.current = mountCreatures(host, images, setReady);
       } catch {
         // Failed image/chunk requests should never take down the homepage.
       }
@@ -52,7 +51,7 @@ export function HeroCreature() {
 
   return (
     <>
-      <div ref={hostRef} aria-hidden className="pond pointer-events-none absolute inset-0 -z-10">
+      <div ref={hostRef} data-ready={ready || undefined} aria-hidden className="pond pointer-events-none absolute inset-0 -z-10">
         {["kohaku", "asagi"].map((name) => (
           <Image key={name} className={name} src={`/images/${name}.webp`} width={1024} height={420}
             alt="" loading="eager" unoptimized />

@@ -4,7 +4,11 @@ import { createSwimmer, type Lure } from "./koi/swim";
 
 /** The two server-rendered images stay visible until the first successful
  * frame, and double as the fallback if WebGL is unavailable or lost. */
-export function mountCreatures(host: HTMLElement, images: HTMLImageElement[]) {
+export function mountCreatures(
+  host: HTMLElement,
+  images: HTMLImageElement[],
+  onReadyChange: (ready: boolean) => void
+) {
   const hero = host.closest("section")!;
   const text = hero.querySelector<HTMLElement>(".hero-copy")!;
   const canvas = document.createElement("canvas");
@@ -34,6 +38,7 @@ export function mountCreatures(host: HTMLElement, images: HTMLImageElement[]) {
   let wakeIndex = 0;
   let lure: Lure | null = null;
   let until = 0;
+  let needsFirstFrame = true;
 
   function resize() {
     const { width, height, left, top } = host.getBoundingClientRect();
@@ -54,7 +59,7 @@ export function mountCreatures(host: HTMLElement, images: HTMLImageElement[]) {
   }
 
   function attract(event: MouseEvent, food: boolean) {
-    if (paused || (event.target instanceof Element && event.target.closest("button, a"))) return;
+    if (paused || needsFirstFrame || (event.target instanceof Element && event.target.closest("button, a"))) return;
     if (!food && lure?.food) return;
     const box = host.getBoundingClientRect();
     const x = event.clientX - box.left;
@@ -79,7 +84,10 @@ export function mountCreatures(host: HTMLElement, images: HTMLImageElement[]) {
     pellet.visible = !!lure?.food;
     for (const ring of ripples) ring.draw(time);
     renderer.render(scene, camera);
-    if (!host.dataset.ready) host.dataset.ready = "true";
+    if (needsFirstFrame && !lost()) {
+      needsFirstFrame = false;
+      onReadyChange(true);
+    }
   }
 
   let raf = 0;
@@ -110,8 +118,17 @@ export function mountCreatures(host: HTMLElement, images: HTMLImageElement[]) {
 
   function sync() {
     cancelAnimationFrame(raf);
-    if (lost()) delete host.dataset.ready;
-    if (paused || !visible || document.hidden || lost()) return;
+    if (lost()) {
+      needsFirstFrame = true;
+      onReadyChange(false);
+      return;
+    }
+    if (!visible || document.hidden) return;
+    if (paused) {
+      // Restore the frozen pose and its resume control without advancing time.
+      if (needsFirstFrame) render();
+      return;
+    }
     last = performance.now();
     raf = requestAnimationFrame(frame);
   }
@@ -148,7 +165,6 @@ export function mountCreatures(host: HTMLElement, images: HTMLImageElement[]) {
       pellet.material.dispose();
       renderer.dispose();
       canvas.remove();
-      delete host.dataset.ready;
     },
   };
 }
